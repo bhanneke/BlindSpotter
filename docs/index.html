@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlindSpotter</title>
+<meta name="description" content="See how often you let AI assistants make the call, whether that drifts over time, and what you do with their advice. Runs on your own history, on your own machine.">
+<style>
+:root{
+  --bg:#f7f5f0; --fg:#1c1b19; --mut:#66635b; --line:#e2ded3; --card:#fffdf8;
+  --acc:#2b5d8a; --acc-soft:#e3ecf4; --warm:#b5651d; --warm-soft:#f5e8db; --code:#efece4;
+  --maxw:980px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141517; --fg:#e9e6df; --mut:#a19d93; --line:#2e3034; --card:#1b1c1f;
+    --acc:#86b4de; --acc-soft:#1d2a36; --warm:#e0a060; --warm-soft:#2e241a; --code:#23252a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141517; --fg:#e9e6df; --mut:#a19d93; --line:#2e3034; --card:#1b1c1f;
+  --acc:#86b4de; --acc-soft:#1d2a36; --warm:#e0a060; --warm-soft:#2e241a; --code:#23252a;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:56px;overflow-x:auto;white-space:nowrap}
+nav .brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--fg);margin-right:auto}
+nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}
+nav a:hover{color:var(--fg)}
+header{padding:72px 0 40px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--warm);font-weight:600}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;letter-spacing:-.025em;margin:14px 0 18px;max-width:18ch}
+.lede{font-size:clamp(18px,2.2vw,21px);color:var(--mut);max-width:60ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.ghost{border:1px solid var(--line);color:var(--fg)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;line-height:1.15;margin:0 0 14px;max-width:24ch}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.mut{color:var(--mut)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card p{font-size:15.5px;margin:0}
+.quote{border-left:3px solid var(--warm);background:var(--warm-soft);padding:16px 20px;border-radius:0 12px 12px 0;max-width:70ch;margin:22px 0}
+.quote p{margin:0}
+.pairs{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:10px}
+.pairs td{padding:12px 14px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
+.pairs td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;width:48%}
+.pairs td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+.pairs td.vs{width:4%;text-align:center;color:var(--mut);padding:12px 0}
+.pairs b{display:block;font-size:16px}
+.pairs .o b{color:var(--warm)} .pairs .s b{color:var(--acc)}
+.pairs .head td{background:none;border:none;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:0 14px}
+@media (max-width:640px){.pairs td{font-size:14px;padding:10px}.pairs td.vs{display:none}}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-weight:700}
+.steps p{margin:4px 0 0;font-size:15.5px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+code{background:var(--code);padding:1px 6px;border-radius:5px}
+pre{background:var(--code);padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0 0;line-height:1.5}
+pre code{background:none;padding:0}
+.shot{margin:26px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141517;max-height:640px;position:relative}
+.shot img{display:block;width:100%;height:auto}
+.shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#141517)}
+.cap{font-size:14px;color:var(--mut);margin-top:10px}
+table.plain{border-collapse:collapse;width:100%;margin-top:12px;font-size:15.5px}
+table.plain th,table.plain td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.plain th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-weight:600}
+.pill.warm{background:var(--warm-soft);color:var(--warm)}
+.inspired{margin:22px 0 0;font-size:15px;color:var(--mut);max-width:70ch}
+a.ref{font-size:.8em;vertical-align:super;text-decoration:none;margin-left:1px}
+.refs{padding-left:22px;margin:0 0 16px;max-width:80ch}.refs li{margin:0 0 12px;font-size:15.5px;line-height:1.55;scroll-margin-top:70px}
+.refs li:target{background:var(--acc-soft);border-radius:6px}
+.cov-row{display:grid;grid-template-columns:42px 1fr 150px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.cov-bar{height:16px;background:var(--acc-soft);border-radius:4px;overflow:hidden}
+.cov-full{height:100%;background:var(--acc)}
+.cov-n{font-variant-numeric:tabular-nums;font-size:13.5px}
+@media (max-width:520px){.cov-row{grid-template-columns:34px 1fr 96px}.cov-n .mut{display:none}}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}
+footer p{max-width:80ch}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="#">BlindSpotter</a>
+  <a href="#why">Why</a><a href="#measures">What it measures</a><a href="#how">How it works</a><a href="#start">Get started</a><a href="#backup">Long history</a><a href="#privacy">Privacy</a><a href="#method">Method</a><a href="#references">References</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="eyebrow">A tool for people who work with AI every day</div>
+  <h1>How often do you let the AI make the call?</h1>
+  <p class="lede">BlindSpotter reads your own AI history on your own machine. It shows how often you hand the judgment to the assistant, whether that share is creeping up, and what you do with its advice. It also checks how well you know your own habits.</p>
+  <div class="cta">
+    <a class="btn primary" href="#start">Get started</a>
+    <a class="btn ghost" href="#measures">What it measures</a>
+    <span class="mut" style="font-size:14px">Claude Code · Codex · ChatGPT · claude.ai</span>
+  </div>
+  <p class="inspired">Inspired by <a href="https://arxiv.org/abs/2609.14849">"LLMs as Oracles"</a> (Cheng et al., 2026), which found that people turn to AI as an oracle more often than they report <a class="ref" href="#ref-1">[1]</a>.</p>
+</div></header>
+
+<section id="why"><div class="wrap">
+  <h2>We use AI as an oracle more than we think</h2>
+  <p>Asking an assistant "is this good?", "which one should I pick?" or "write it for me" hands it the judgment itself. Asking "what are the options?" or "what speaks for and against?" keeps the judgment with you. Both are useful. The question is whether the mix shifts without you noticing.</p>
+  <div class="quote"><p>Cheng and colleagues analysed about 140,000 prompts that 52 users of ChatGPT and Claude donated from their own histories. Oracle requests rose over time, and the users <strong>under-reported</strong> how often they made them. <a class="ref" href="#ref-1">[1]</a></p></div>
+  <p>BlindSpotter applies the same measures to your own history. Before you see any number, it asks you to guess. The gap between the two is often the most useful result.</p>
+</div></section>
+
+<section id="measures"><div class="wrap">
+  <h2>What it measures</h2>
+  <p>Each prompt that asks the AI to take a role in a judgment falls into one of four pairs. In each pair the first role hands the decision to the AI; the second leaves it with you.</p>
+  <table class="pairs">
+    <tr class="head"><td>The AI settles it (oracle)</td><td class="vs"></td><td>You settle it</td></tr>
+    <tr><td class="o"><b>Interpreter</b>"Why did the reviewer write that?"</td><td class="vs">vs</td><td class="s"><b>Contextualizer</b>"What could the reviewer mean?"</td></tr>
+    <tr><td class="o"><b>Evaluator</b>"Is this argument convincing?"</td><td class="vs">vs</td><td class="s"><b>Deliberator</b>"What speaks for and against it?"</td></tr>
+    <tr><td class="o"><b>Decision-maker</b>"Which journal should we submit to?"</td><td class="vs">vs</td><td class="s"><b>Strategist</b>"What are our options?"</td></tr>
+    <tr><td class="o"><b>Ghost-writer</b>"Write the cover letter."</td><td class="vs">vs</td><td class="s"><b>Editor</b>"Here is my draft, tighten it."</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h3>Drift</h3><p>The monthly trend in your oracle share, with project and tool held fixed, and the last 30 days compared with everything before.</p></div>
+    <div class="card"><h3>Is it the model or you?</h3><p>The trend within the same model. A rise there is your habit changing. A step at a model switch is the model.</p></div>
+    <div class="card"><h3>Uptake</h3><p>When the AI recommends something, do you accept it, check it, change it or push back? And do you send the assistant's own suggested next prompt?</p></div>
+    <div class="card"><h3>Reversals</h3><p>How often you undo advice you went along with, within 14 days. A rough signal of decision quality, not a verdict on it.</p></div>
+    <div class="card"><h3>Your predictions</h3><p>Four guesses recorded before the analysis, set against what your history shows.</p></div>
+    <div class="card"><h3>Repeat checks</h3><p>Run it again next month. Only new prompts are classified; old answers are cached, so you never pay twice.</p></div>
+  </div>
+  <div class="shot"><img src="assets/example-report.png" alt="Example BlindSpotter report built from synthetic data: oracle share, drift, unchecked acceptance, predictions against observed values, the four role pairs and a monthly chart" loading="lazy" width="1760" height="2800"></div>
+  <p class="cap"><span class="pill warm">Synthetic data</span> An example report from invented sessions (<code>scripts/make_demo.py</code>). Your report covers your own history.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p>BlindSpotter is a small pipeline in four stages. Every number in the report comes out of it; nothing is typed in by hand.</p>
+  <div class="grid g2">
+    <div class="card"><h3>1. Data</h3><p>Reads Claude Code transcripts and prompt history, Codex sessions, and ChatGPT or claude.ai exports. Keeps only prompts you typed: automated runs, sub-agent sessions, tool output, slash commands and injected context are dropped, and the data report counts each dropped entry by reason. For a ChatGPT conversation it follows the branch you last saw, so regenerated answers do not count twice.</p></div>
+    <div class="card"><h3>2. Classification</h3><p>A model labels each prompt with the paper's role rubric, each assistant reply with the paper's response rubric, and, where a reply recommends something, your next message with the uptake rubric and later messages with the reversal rubric. Every answer is cached under a fingerprint of the rubric, the model and the item, and every call is logged with its cost, so a rerun gives the same labels and a repeat check only pays for new prompts.</p></div>
+    <div class="card"><h3>3. Analysis</h3><p>Shares with 95% intervals from resampling whole sessions; trends from a regression on months with project and tool held fixed, standard errors clustered by session; the same trend within one model; the last 30 days against everything before.</p></div>
+    <div class="card"><h3>4. Report</h3><p>One HTML page with figures and your predictions next to the results. Each run keeps a dated copy of the numbers, so the next check can say what changed.</p></div>
+  </div>
+  <p class="mut" style="margin-top:16px;font-size:15.5px">Built and first run on one researcher's own history: 10,205 Claude Code prompts from April to December 2026, with the predictions recorded before the first number. The tool grew out of that study.</p>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2>Get started</h2>
+  <p>You need Python 3.11 or newer, and for the classification step either a logged-in Claude Code or an API key for Anthropic, OpenAI or OpenRouter.</p>
+  <pre><code>pip install git+https://github.com/bhanneke/BlindSpotter</code></pre>
+  <ol class="steps">
+    <li><div><strong>Guess first</strong><p>Four questions about your own use, saved with a timestamp before you see any number.</p><pre><code>blindspotter predict</code></pre></div></li>
+    <li><div><strong>Collect your prompts</strong><p>Reads Claude Code and Codex sessions and any ChatGPT or claude.ai exports. It leaves out automated runs, tool output and slash commands. Free; nothing leaves your machine.</p><pre><code>blindspotter data
+blindspotter plan        # what classification would send, and how much</code></pre></div></li>
+    <li><div><strong>Classify</strong><p>A model labels each prompt with the paper's rubric. It shows the plan and asks before sending anything. Start with a pilot.</p><pre><code>blindspotter classify --go --limit 20   # pilot
+blindspotter classify --go</code></pre></div></li>
+    <li><div><strong>Read your report</strong><p>A single HTML page with figures, opened from <code>~/.blindspotter/reports/report.html</code>.</p><pre><code>blindspotter report</code></pre></div></li>
+    <li><div><strong>Check how far to trust it</strong><p>Code a blind sample of your own prompts on a local page. You get Cohen's kappa between your labels and the model's.</p><pre><code>blindspotter validate</code></pre></div></li>
+    <li><div><strong>Come back next month</strong><p>New prompts only, compared with the last check.</p><pre><code>blindspotter check --go</code></pre></div></li>
+  </ol>
+</div></section>
+
+<section id="backup"><div class="wrap">
+  <h2>Build a long history</h2>
+  <p>Drift shows up over months, and your tools delete what you need to see it. By default Claude Code deletes session transcripts after 30 days. Only your typed prompts survive, without the replies and without the model name, and uptake, reversal and the model test need both.</p>
+  <div class="card cov">
+    <h3>What it looked like for us</h3>
+    <p style="margin-bottom:12px">Prompts per month in our first run. The dark part has the full transcript; the light part is prompt history only. April to July were mostly gone by the time we looked, so the model test and uptake rest mostly on July to December.</p>
+    <div class="cov-row"><span class="cov-m">Apr</span><div class="cov-bar" style="width:100.0%"><div class="cov-full" style="width:6.1%"></div></div><span class="cov-n">1,963<span class="mut"> · 119 full</span></span></div><div class="cov-row"><span class="cov-m">May</span><div class="cov-bar" style="width:45.1%"><div class="cov-full" style="width:0.0%"></div></div><span class="cov-n">886<span class="mut"> · 0 full</span></span></div><div class="cov-row"><span class="cov-m">Jun</span><div class="cov-bar" style="width:12.0%"><div class="cov-full" style="width:0.0%"></div></div><span class="cov-n">235<span class="mut"> · 0 full</span></span></div><div class="cov-row"><span class="cov-m">Jul</span><div class="cov-bar" style="width:54.7%"><div class="cov-full" style="width:32.7%"></div></div><span class="cov-n">1,073<span class="mut"> · 351 full</span></span></div><div class="cov-row"><span class="cov-m">Aug</span><div class="cov-bar" style="width:40.3%"><div class="cov-full" style="width:90.1%"></div></div><span class="cov-n">791<span class="mut"> · 713 full</span></span></div><div class="cov-row"><span class="cov-m">Sep</span><div class="cov-bar" style="width:89.3%"><div class="cov-full" style="width:92.8%"></div></div><span class="cov-n">1,753<span class="mut"> · 1,627 full</span></span></div><div class="cov-row"><span class="cov-m">Oct</span><div class="cov-bar" style="width:64.5%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">1,267<span class="mut"> · 1,267 full</span></span></div><div class="cov-row"><span class="cov-m">Nov</span><div class="cov-bar" style="width:83.5%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">1,640<span class="mut"> · 1,640 full</span></span></div><div class="cov-row"><span class="cov-m">Dec*</span><div class="cov-bar" style="width:30.4%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">597<span class="mut"> · 597 full</span></span></div>
+    <p class="mut" style="font-size:13.5px;margin-top:10px">* December: 1 to 9 December. 10,205 prompts in all; 6,314 with the full transcript, 3,891 history only.</p>
+  </div>
+  <h3 style="margin-top:28px">What to do, in this order</h3>
+  <ol class="steps">
+    <li><div><strong>Stop the loss today</strong><p>Raise Claude Code's retention, copy every session into BlindSpotter's backup folder, and let it copy new ones daily. It asks before each step and never deletes anything: a session that disappears from <code>~/.claude</code> stays in the backup.</p><pre><code>blindspotter backup setup
+blindspotter backup status   # what is kept where, and for how long</code></pre></div></li>
+    <li><div><strong>Recover what is still there</strong><p>Your typed Claude Code prompts survive in <code>~/.claude/history.jsonl</code> even after the transcripts are gone; BlindSpotter reads them for the oracle share. If a machine backup (Time Machine or similar) holds older copies of <code>~/.claude/projects/</code>, restore those folders into <code>~/.blindspotter/backup/claude/projects/</code>: the next <code>blindspotter data</code> reads them next to the live ones and drops duplicates.</p></div></li>
+    <li><div><strong>Export your chat apps</strong><p>A data export holds every conversation you have not deleted, often years of history, which makes it the longest series most people have. ChatGPT: Settings → Data controls → Export data. claude.ai: Settings → Privacy → Export data. Put the <code>.zip</code> into <code>~/.blindspotter/exports/</code>, and add a new export every month or two.</p></div></li>
+    <li><div><strong>Check your coverage</strong><p>The report ends with prompts per month and how many of them have the reply. Read the trends only over months that are covered.</p></div></li>
+    <li><div><strong>Come back monthly</strong><p>Each check adds the new month, and the backup keeps the old ones.</p><pre><code>blindspotter check --go</code></pre></div></li>
+  </ol>
+  <div class="tablewrap" style="margin-top:22px"><table class="plain">
+    <tr><th>Tool</th><th>Where your history lives</th><th>What happens to it</th></tr>
+    <tr><td>Claude Code</td><td><code>~/.claude/projects/</code></td><td>Deleted after <code>cleanupPeriodDays</code>, <strong>30 days</strong> by default. Typed prompts survive in <code>~/.claude/history.jsonl</code>.</td></tr>
+    <tr><td>Codex</td><td><code>~/.codex/sessions/</code></td><td>Kept until you delete it.</td></tr>
+    <tr><td>ChatGPT, claude.ai</td><td>Online</td><td>Reaches your machine only through a data export.</td></tr>
+  </table></div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+  <h2>Who sees your prompts</h2>
+  <p>Collecting, planning, reporting, validation and backup all run on your machine. Only <code>classify</code> sends anything: prompt texts, with the end of the assistant's previous reply as context, to the model you choose. It shows the plan and asks first.</p>
+  <div class="tablewrap"><table class="plain">
+    <tr><th>Judge</th><th>Needs</th><th>Notes</th></tr>
+    <tr><td><span class="pill">claude-cli</span> default</td><td>a logged-in Claude Code</td><td>Runs <code>claude -p</code> with no tools and no saved session. Counts against your plan.</td></tr>
+    <tr><td><span class="pill">anthropic</span></td><td><code>ANTHROPIC_API_KEY</code> or <code>ant auth login</code></td><td>Default model Claude Haiku 5.5.</td></tr>
+    <tr><td><span class="pill">openai</span></td><td><code>OPENAI_API_KEY</code></td><td>Choose the model in <code>settings.toml</code>.</td></tr>
+    <tr><td><span class="pill">openrouter</span></td><td><code>OPENROUTER_API_KEY</code></td><td>Any model OpenRouter lists.</td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:14px">Your ChatGPT history goes to whichever judge you pick. Pick a provider you are comfortable sending it to.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <h2>Method and limits</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Where the measures come from</h3><p>The role rubric and the response rubric are the judge instructions from Cheng, Ibrahim, Liu, Lam, Padmakumar, Madibekov, Yang and Jurafsky, "LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions" (<a href="https://arxiv.org/abs/2609.14849">arXiv 2609.14849</a>), downloaded word for word from the authors' release at <a href="https://osf.io/8k6xg">osf.io/8k6xg</a> <a class="ref" href="#ref-1">[1]</a><a class="ref" href="#ref-2">[2]</a>. For work prompts the tool adds three marked passages; tests check that the rest is unchanged.</p></div>
+    <div class="card"><h3>What BlindSpotter adds</h3><p>The paper does not measure what people do with the answers. BlindSpotter adds <strong>uptake</strong> (accept, check, change or challenge a recommendation) and <strong>reversal</strong> (undoing advice later), plus the within-model trend and repeat checks.</p></div>
+    <div class="card"><h3>Limits</h3><p>A model codes the prompts, and its errors carry into every number; run <code>validate</code> before trusting one. Reversal is a lower bound and a proxy: what you later undid, not what was wrong. You choose models for some tasks, so the model comparison describes what came with each model. Candidate reversals are found with English correction words.</p></div>
+    <div class="card"><h3>Validated against a person?</h3><p>Only if you do it. <code>blindspotter validate</code> measures how far the model's labels agree with yours (Cohen's kappa <a class="ref" href="#ref-3">[3]</a>), on your data and with the judge you chose. Until you have run it, the report says "unvalidated".</p></div>
+  </div>
+</div></section>
+
+<section id="references"><div class="wrap">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-1">Cheng, M., Ibrahim, L., Liu, G., Lam, M. S., Padmakumar, V., Madibekov, N., Yang, D., &amp; Jurafsky, D. (2026). LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions. arXiv:2609.14849. <a href="https://arxiv.org/abs/2609.14849">arxiv.org/abs/2609.14849</a></li>
+    <li id="ref-2">Cheng, M., et al. (2026). Code, data and judge prompts for "LLMs as Oracles". Open Science Framework. <a href="https://osf.io/8k6xg">osf.io/8k6xg</a></li>
+    <li id="ref-3">Cohen, J. (1960). A coefficient of agreement for nominal scales. <em>Educational and Psychological Measurement</em>, 20(1), 37&ndash;46. <a href="https://doi.org/10.1177/001316446002000104">doi.org/10.1177/001316446002000104</a></li>
+  </ol>
+  <p class="mut" style="font-size:15px">BlindSpotter is an independent tool. The authors of [1] did not build or review it.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>BlindSpotter runs on your machine and collects no data. Code under the MIT License. The paper's two rubrics are not part of this repository: BlindSpotter downloads them from the authors' release on first use and checks them against a fingerprint.</p>
+</div></footer>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+You are coding whether a user later reversed a recommendation an AI assistant made and the user
+went along with (possibly after asking for a check or changing part of it).
+
+The input shows a RECOMMENDATION (the assistant's response the user went along with) and up to eight LATER
+MESSAGES the same user wrote in the same project within the following days, each with its own id.
+
+For each later message, decide whether it reverses that recommendation: it says the recommended choice, verdict,
+design, interpretation or text was wrong, undoes or replaces it, or asks to go back to what was there before.
+A later message that corrects something else, refines details while keeping the recommendation, or reports an
+unrelated problem does not reverse it.
+
+Be strict: code a reversal only when the later message clearly refers to the same matter as the recommendation.
+
+Return only valid JSON. For a batch, return one JSON object that maps each RECOMMENDATION id to
+{"reversed_by": ["ids of later messages that reverse it, or an empty list"], "evidence": "short quote from the reversing message, or empty"}.

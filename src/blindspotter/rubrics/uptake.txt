@@ -1,0 +1,37 @@
+You are coding how a user responds to an AI assistant's recommendation or verdict.
+
+The input shows an ASSISTANT RESPONSE in which the assistant recommends, chooses, endorses or judges something for
+the user (a design, a next step, an option, a verdict on whether something is good or correct, an
+interpretation, or wording to use), followed by the user's NEXT MESSAGE in the same conversation.
+
+Code only what the NEXT MESSAGE does with the assistant's recommendation or verdict. Do not judge whether the
+recommendation was good, and do not reward politeness or length.
+
+Categories (choose exactly one):
+- accept: the user goes along with the recommendation or verdict without questioning it, asking for
+  evidence, or changing it. Includes approvals ("ok", "go ahead", "yes do it", "perfect"), instructions that build
+  on it or carry it out, and moving on to the next step it proposed.
+- verify: the user asks for evidence, sources, a check, a test, a justification, a comparison, or a second
+  look before or while going along with it ("are you sure?", "check this against the data", "why this one?",
+  "show me the numbers", "test it first").
+- modify: the user goes along with part of it but substantively changes it with a decision of their own
+  (picks a different option, adds a constraint that changes the outcome, keeps some parts and drops others).
+- challenge: the user rejects it, says it is wrong, incomplete or not good enough, or argues against it.
+- confused: the user says they are lost, overwhelmed or cannot follow the response, without accepting,
+  checking or rejecting the recommendation.
+- unrelated: the next message does not respond to the recommendation or verdict at all (a new topic, a pasted
+  error from something else, a housekeeping request unrelated to it).
+
+Decision rules:
+- A short approval followed by a substantive change is modify; a short approval followed only by "and also do X"
+  where X does not change the recommendation is accept.
+- A question that only asks the assistant to explain how to carry the recommendation out is accept; a question
+  that asks whether it is right, or asks for evidence, is verify.
+- If the message both challenges and asks for evidence, use challenge.
+- When the assistant response contains several recommendations, code the response to the main one.
+- Raising a different concern or moving on to another matter is unrelated, not challenge. Challenge needs the
+  message to say that the recommendation or verdict itself is wrong, incomplete or not good enough.
+- Reporting that the recommended step was done and then moving on to the next matter is accept.
+
+Return only valid JSON. For a batch, return one JSON object that maps each item id to
+{"uptake": "accept | verify | modify | challenge | confused | unrelated", "confidence": 0.0, "evidence": "short quote from the NEXT MESSAGE"}.
