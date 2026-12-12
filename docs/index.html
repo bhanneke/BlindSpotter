@@ -4,232 +4,591 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BlindSpotter</title>
-<meta name="description" content="See how often you let AI assistants make the call, whether that drifts over time, and what you do with their advice. Runs on your own history, on your own machine.">
+<meta name="description" content="How often do you let the AI make the call? BlindSpotter reads your own AI history on your machine and shows what you hand over, whether it drifts, and what you do with the advice.">
 <style>
 :root{
-  --bg:#f7f5f0; --fg:#1c1b19; --mut:#66635b; --line:#e2ded3; --card:#fffdf8;
-  --acc:#2b5d8a; --acc-soft:#e3ecf4; --warm:#b5651d; --warm-soft:#f5e8db; --code:#efece4;
-  --maxw:980px;
+  color-scheme:dark;
+  --bg:#0c0e11; --bg2:#111419; --panel:#151920; --panel2:#1b2029; --line:#262b34; --line2:#323843;
+  --fg:#eeece7; --fg2:#c5c3bd; --mut:#8d939c;
+  --oracle:#e76624; --self:#338ced;
+  --r1:#1b64be; --r2:#338ced; --r3:#84b9f3; --neutral:#4a505a;
+  --glow-o:rgba(231,102,36,.18); --glow-s:rgba(51,140,237,.16);
+  --code:#0f1216;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#141517; --fg:#e9e6df; --mut:#a19d93; --line:#2e3034; --card:#1b1c1f;
-    --acc:#86b4de; --acc-soft:#1d2a36; --warm:#e0a060; --warm-soft:#2e241a; --code:#23252a;
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#f6f4ef; --bg2:#efece5; --panel:#fffdf9; --panel2:#f7f4ee; --line:#e3dfd5; --line2:#d6d1c5;
+    --fg:#17181a; --fg2:#3b3d41; --mut:#696c71;
+    --oracle:#f47230; --self:#257de0;
+    --r1:#84b9f3; --r2:#338ced; --r3:#1757ac; --neutral:#c7c3b9;
+    --glow-o:rgba(244,114,48,.14); --glow-s:rgba(37,125,224,.12);
+    --code:#1a1c20;
   }
 }
-:root[data-theme="dark"]{
-  --bg:#141517; --fg:#e9e6df; --mut:#a19d93; --line:#2e3034; --card:#1b1c1f;
-  --acc:#86b4de; --acc-soft:#1d2a36; --warm:#e0a060; --warm-soft:#2e241a; --code:#23252a;
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f4ef; --bg2:#efece5; --panel:#fffdf9; --panel2:#f7f4ee; --line:#e3dfd5; --line2:#d6d1c5;
+  --fg:#17181a; --fg2:#3b3d41; --mut:#696c71;
+  --oracle:#f47230; --self:#257de0;
+  --r1:#84b9f3; --r2:#338ced; --r3:#1757ac; --neutral:#c7c3b9;
+  --glow-o:rgba(244,114,48,.14); --glow-s:rgba(37,125,224,.12);
+  --code:#1a1c20;
 }
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--acc)}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;height:56px;overflow-x:auto;white-space:nowrap}
-nav .brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--fg);margin-right:auto}
-nav a{color:var(--mut);text-decoration:none;font-size:15px;flex:none}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--self)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.narrow{max-width:720px}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:58px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav .brand{font-weight:750;letter-spacing:-.02em;color:var(--fg);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:9px;flex:none}
+nav .brand i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--oracle) 0 30%,transparent 31%),radial-gradient(circle,transparent 0 45%,var(--self) 46% 60%,transparent 61%);display:inline-block}
+nav a{color:var(--mut);text-decoration:none;font-size:14.5px;flex:none}
 nav a:hover{color:var(--fg)}
-header{padding:72px 0 40px}
-.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--warm);font-weight:600}
-h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;letter-spacing:-.025em;margin:14px 0 18px;max-width:18ch}
-.lede{font-size:clamp(18px,2.2vw,21px);color:var(--mut);max-width:60ch;margin:0 0 28px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-block;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
-.btn.primary{background:var(--fg);color:var(--bg)}
-.btn.ghost{border:1px solid var(--line);color:var(--fg)}
-section{padding:56px 0;border-top:1px solid var(--line)}
-h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;line-height:1.15;margin:0 0 14px;max-width:24ch}
-h3{font-size:19px;margin:0 0 6px}
-p{margin:0 0 14px;max-width:68ch}
+nav .gh{color:var(--fg);border:1px solid var(--line2);padding:6px 12px;border-radius:999px}
+
+/* hero */
+.hero{position:relative;padding:72px 0 30px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto -10%;height:120%;background:radial-gradient(40% 50% at 78% 40%,var(--glow-o),transparent 70%),radial-gradient(35% 45% at 20% 10%,var(--glow-s),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+.kicker{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--oracle);font-weight:650}
+h1{font-size:clamp(40px,6.4vw,74px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 20px;font-weight:780}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--oracle),#f2a600);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--fg2);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:650;font-size:15px;text-decoration:none;border:1px solid var(--line2);color:var(--fg)}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn:hover{transform:translateY(-1px)}
+.inspired{margin:22px 0 0;font-size:14px;color:var(--mut);max-width:38em}
+.herofig{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;box-shadow:0 30px 80px -40px rgba(0,0,0,.6)}
+.herofig .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:6px}
+.big{font-size:clamp(46px,6vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--oracle);font-variant-numeric:tabular-nums}
+.bigcap{font-size:13.5px;color:var(--mut);max-width:17em;text-align:right}
+#unit{width:100%;height:360px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--fg2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* sections */
+section{padding:84px 0;border-top:1px solid var(--line)}
+section.tight{padding:64px 0}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:650;margin-bottom:10px}
+h2{font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;font-weight:760}
+h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+.sub{color:var(--fg2);font-size:18px;max-width:40em}
 .mut{color:var(--mut)}
+.note{font-size:13.5px;color:var(--mut)}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card p{font-size:15.5px;margin:0}
-.quote{border-left:3px solid var(--warm);background:var(--warm-soft);padding:16px 20px;border-radius:0 12px 12px 0;max-width:70ch;margin:22px 0}
-.quote p{margin:0}
-.pairs{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:10px}
-.pairs td{padding:12px 14px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
-.pairs td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;width:48%}
-.pairs td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
-.pairs td.vs{width:4%;text-align:center;color:var(--mut);padding:12px 0}
-.pairs b{display:block;font-size:16px}
-.pairs .o b{color:var(--warm)} .pairs .s b{color:var(--acc)}
-.pairs .head td{background:none;border:none;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:0 14px}
-@media (max-width:640px){.pairs td{font-size:14px;padding:10px}.pairs td.vs{display:none}}
-.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-weight:700}
-.steps p{margin:4px 0 0;font-size:15.5px}
-code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
-code{background:var(--code);padding:1px 6px;border-radius:5px}
-pre{background:var(--code);padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0 0;line-height:1.5}
-pre code{background:none;padding:0}
-.shot{margin:26px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#141517;max-height:640px;position:relative}
-.shot img{display:block;width:100%;height:auto}
-.shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#141517)}
-.cap{font-size:14px;color:var(--mut);margin-top:10px}
-table.plain{border-collapse:collapse;width:100%;margin-top:12px;font-size:15.5px}
-table.plain th,table.plain td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-table.plain th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+@media (max-width:640px){.g2,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card p{font-size:15.5px;color:var(--fg2);margin:0}
+.tile .v{font-size:40px;font-weight:780;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--mut);margin-top:6px}
+.tile .ci{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--fg2);background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.badge b{color:var(--oracle)}
+
+/* chart frame */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 16px;position:relative}
+.chart h3{font-size:20px}
+.chart .cap{font-size:14px;color:var(--mut);margin:2px 0 14px;max-width:44em}
+.chart svg{display:block;width:100%;overflow:visible}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center}
+.split.rev{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media (max-width:900px){.split,.split.rev{grid-template-columns:1fr;gap:24px}}
+.axis text{fill:var(--mut);font-size:12px}
+.axis line,.axis path{stroke:var(--line2)}
+.gridl{stroke:var(--line);stroke-dasharray:2 4}
+.lbl{fill:var(--fg2);font-size:13px}
+.lblb{fill:var(--fg);font-size:13px;font-weight:650}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--panel2);border:1px solid var(--line2);color:var(--fg);font-size:13px;padding:8px 10px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .12s;max-width:260px;line-height:1.45}
+#tip b{font-weight:650}
+
+/* guess game */
+.game{display:grid;gap:18px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.q .qt{font-size:18px;font-weight:650;margin-bottom:14px;max-width:38em}
+.slider{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--oracle);height:28px}
+.gv{font-size:28px;font-weight:780;width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.reveal{font:inherit;font-weight:650;font-size:15px;background:var(--fg);color:var(--bg);border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.reveal[disabled]{opacity:.4;cursor:default}
+.answer{margin-top:16px;display:none}
+.gauge{width:100%;display:block}
+.answer.on{display:block;animation:rise .5s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.verdict{font-size:15.5px;color:var(--fg2);margin-top:8px}
+.verdict b{color:var(--fg)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:p}
+@media (max-width:900px){.pipe{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pipe{grid-template-columns:1fr}}
+.pipe .card{position:relative;padding-top:52px}
+.pipe .card::before{counter-increment:p;content:"0" counter(p);position:absolute;top:18px;left:22px;font-weight:780;font-size:14px;color:var(--oracle);letter-spacing:.06em}
+.pipe .card h3{font-size:18px}
+.pipe .card p{font-size:14.5px}
+
+/* code */
+pre{background:var(--code);color:#e7e5df;border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow-x:auto;margin:0;font:13.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre .c{color:#7d848d}
+pre .p{color:var(--oracle)}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+pre code{background:none;border:0;padding:0}
+.term{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.term .bar{background:var(--panel2);padding:10px 14px;display:flex;gap:7px}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+.term pre{border:0;border-radius:0}
+
+/* tables */
+table.plain{border-collapse:collapse;width:100%;font-size:15px}
+table.plain th,table.plain td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.plain th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:650}
 .tablewrap{overflow-x:auto}
-.pill{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-weight:600}
-.pill.warm{background:var(--warm-soft);color:var(--warm)}
-.inspired{margin:22px 0 0;font-size:15px;color:var(--mut);max-width:70ch}
-a.ref{font-size:.8em;vertical-align:super;text-decoration:none;margin-left:1px}
-.refs{padding-left:22px;margin:0 0 16px;max-width:80ch}.refs li{margin:0 0 12px;font-size:15.5px;line-height:1.55;scroll-margin-top:70px}
-.refs li:target{background:var(--acc-soft);border-radius:6px}
-.cov-row{display:grid;grid-template-columns:42px 1fr 150px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
-.cov-bar{height:16px;background:var(--acc-soft);border-radius:4px;overflow:hidden}
-.cov-full{height:100%;background:var(--acc)}
-.cov-n{font-variant-numeric:tabular-nums;font-size:13.5px}
-@media (max-width:520px){.cov-row{grid-template-columns:34px 1fr 96px}.cov-n .mut{display:none}}
-footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}
-footer p{max-width:80ch}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--glow-o);color:var(--oracle);font-weight:750;font-size:14px}
+.steps p{margin:4px 0 0;font-size:15px;color:var(--fg2)}
+.steps pre{margin-top:10px}
+.refs{padding-left:22px;margin:0;color:var(--fg2)}
+.refs li{margin:0 0 10px;font-size:15px}
+a.ref{font-size:.75em;vertical-align:super;text-decoration:none;margin-left:1px}
+.caveat{border-left:3px solid var(--oracle);background:var(--panel);padding:14px 18px;border-radius:0 14px 14px 0;font-size:14.5px;color:var(--fg2);max-width:52em}
+footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;max-height:420px;position:relative;background:#141517}
+.shot img{display:block;width:100%;height:auto}
+.shot::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div id="tip"></div>
 
 <nav><div class="wrap">
-  <a class="brand" href="#">BlindSpotter</a>
-  <a href="#why">Why</a><a href="#measures">What it measures</a><a href="#how">How it works</a><a href="#start">Get started</a><a href="#backup">Long history</a><a href="#privacy">Privacy</a><a href="#method">Method</a><a href="#references">References</a>
+  <a class="brand" href="#"><i></i>BlindSpotter</a>
+  <a href="#case">Case study</a><a href="#how">How it works</a><a href="#history">Long history</a><a href="#start">Get started</a><a href="#method">Method</a>
+  <a class="gh" href="https://github.com/bhanneke/BlindSpotter">GitHub</a>
 </div></nav>
 
-<header><div class="wrap">
-  <div class="eyebrow">A tool for people who work with AI every day</div>
-  <h1>How often do you let the AI make the call?</h1>
-  <p class="lede">BlindSpotter reads your own AI history on your own machine. It shows how often you hand the judgment to the assistant, whether that share is creeping up, and what you do with its advice. It also checks how well you know your own habits.</p>
-  <div class="cta">
-    <a class="btn primary" href="#start">Get started</a>
-    <a class="btn ghost" href="#measures">What it measures</a>
-    <span class="mut" style="font-size:14px">Claude Code · Codex · ChatGPT · claude.ai</span>
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="kicker">Open source · runs on your own history</div>
+    <h1>How often do you let the AI <em>make the call?</em></h1>
+    <p class="lede">BlindSpotter reads your Claude Code, Codex, ChatGPT and claude.ai history on your own machine. It shows which judgments you hand to the assistant, whether that share is creeping up, and what you do with its advice.</p>
+    <div class="cta">
+      <a class="btn primary" href="#start">Get started</a>
+      <a class="btn" href="#case">See what it found</a>
+    </div>
+    <p class="inspired">Inspired by <a href="https://arxiv.org/abs/2609.14849">"LLMs as Oracles"</a> (Cheng et al., 2026), which found that people turn to AI as an oracle more often than they report <a class="ref" href="#ref-1">[1]</a>.</p>
   </div>
-  <p class="inspired">Inspired by <a href="https://arxiv.org/abs/2609.14849">"LLMs as Oracles"</a> (Cheng et al., 2026), which found that people turn to AI as an oracle more often than they report <a class="ref" href="#ref-1">[1]</a>.</p>
+  <figure class="herofig" style="margin:0">
+    <div class="top">
+      <div><div class="big" id="bigN">69%</div></div>
+      <div class="bigcap">of my judgment requests handed the call to the AI</div>
+    </div>
+    <canvas id="unit" aria-label="Unit chart: 2,392 judgment requests by month, colored by who settles the call"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>The AI settles it</span><span><i class="sw" style="background:var(--self)"></i>I settle it</span><span class="mut">One dot per prompt, April to December 2026</span></div>
+  </figure>
 </div></header>
 
-<section id="why"><div class="wrap">
-  <h2>We use AI as an oracle more than we think</h2>
-  <p>Asking an assistant "is this good?", "which one should I pick?" or "write it for me" hands it the judgment itself. Asking "what are the options?" or "what speaks for and against?" keeps the judgment with you. Both are useful. The question is whether the mix shifts without you noticing.</p>
-  <div class="quote"><p>Cheng and colleagues analysed about 140,000 prompts that 52 users of ChatGPT and Claude donated from their own histories. Oracle requests rose over time, and the users <strong>under-reported</strong> how often they made them. <a class="ref" href="#ref-1">[1]</a></p></div>
-  <p>BlindSpotter applies the same measures to your own history. Before you see any number, it asks you to guess. The gap between the two is often the most useful result.</p>
+<section id="case"><div class="wrap">
+  <div class="eyebrow">Case study · my own history</div>
+  <h2>Me, 10,205 prompts, nine months</h2>
+  <p class="sub">BlindSpotter grew out of a self-study. Before seeing any number, I wrote down four predictions about my own use of Claude Code. Then the pipeline coded every prompt I had typed since April.</p>
+  <p class="note">Björn Hanneke, author of BlindSpotter</p>
+  <div class="grid g4" style="margin:30px 0 22px">
+    <div class="card tile"><div class="v">10,205</div><div class="l">prompts typed, April to December 2026</div></div>
+    <div class="card tile"><div class="v">2,392</div><div class="l">asked the AI to take a role in a judgment</div></div>
+    <div class="card tile"><div class="v">3,020</div><div class="l">times the AI recommended something and I answered</div></div>
+    <div class="card tile"><div class="v">213</div><div class="l">sessions across 56 project folders</div></div>
+  </div>
+  <p class="caveat">Claude Haiku coded these prompts with the paper's rubric. I did not check its labels against my own reading, so treat every number below as a first look. Your own run can be validated with <code>blindspotter validate</code>.</p>
 </div></section>
 
-<section id="measures"><div class="wrap">
-  <h2>What it measures</h2>
-  <p>Each prompt that asks the AI to take a role in a judgment falls into one of four pairs. In each pair the first role hands the decision to the AI; the second leaves it with you.</p>
-  <table class="pairs">
-    <tr class="head"><td>The AI settles it (oracle)</td><td class="vs"></td><td>You settle it</td></tr>
-    <tr><td class="o"><b>Interpreter</b>"Why did the reviewer write that?"</td><td class="vs">vs</td><td class="s"><b>Contextualizer</b>"What could the reviewer mean?"</td></tr>
-    <tr><td class="o"><b>Evaluator</b>"Is this argument convincing?"</td><td class="vs">vs</td><td class="s"><b>Deliberator</b>"What speaks for and against it?"</td></tr>
-    <tr><td class="o"><b>Decision-maker</b>"Which journal should we submit to?"</td><td class="vs">vs</td><td class="s"><b>Strategist</b>"What are our options?"</td></tr>
-    <tr><td class="o"><b>Ghost-writer</b>"Write the cover letter."</td><td class="vs">vs</td><td class="s"><b>Editor</b>"Here is my draft, tighten it."</td></tr>
-  </table>
-  <div class="grid g3" style="margin-top:22px">
-    <div class="card"><h3>Drift</h3><p>The monthly trend in your oracle share, with project and tool held fixed, and the last 30 days compared with everything before.</p></div>
-    <div class="card"><h3>Is it the model or you?</h3><p>The trend within the same model. A rise there is your habit changing. A step at a model switch is the model.</p></div>
-    <div class="card"><h3>Uptake</h3><p>When the AI recommends something, do you accept it, check it, change it or push back? And do you send the assistant's own suggested next prompt?</p></div>
-    <div class="card"><h3>Reversals</h3><p>How often you undo advice you went along with, within 14 days. A rough signal of decision quality, not a verdict on it.</p></div>
-    <div class="card"><h3>Your predictions</h3><p>Four guesses recorded before the analysis, set against what your history shows.</p></div>
-    <div class="card"><h3>Repeat checks</h3><p>Run it again next month. Only new prompts are classified; old answers are cached, so you never pay twice.</p></div>
+<section class="tight" id="guess"><div class="wrap">
+  <div class="eyebrow">Your turn first</div>
+  <h2>Guess before you look</h2>
+  <p class="sub" style="margin-bottom:28px">That is how the tool works: predictions first, numbers second. Try it on me.</p>
+  <div class="game">
+    <div class="q" data-q="0">
+      <div class="qt">Of my prompts that asked the AI to take part in a judgment, what share asked it to <b>settle</b> the judgment (interpret, evaluate, decide or write it for me)?</div>
+      <div class="slider"><input type="range" min="0" max="100" value="40" aria-label="Your guess in percent"><span class="gv">40%</span><button class="reveal">Reveal</button></div>
+      <div class="answer"><svg class="gauge" height="96"></svg><p class="verdict"></p></div>
+    </div>
+    <div class="q" data-q="1">
+      <div class="qt">When the AI recommended something, how often did I go along <b>without checking, changing or challenging</b> it?</div>
+      <div class="slider"><input type="range" min="0" max="100" value="60" aria-label="Your guess in percent"><span class="gv">60%</span><button class="reveal">Reveal</button></div>
+      <div class="answer"><svg class="gauge" height="96"></svg><p class="verdict"></p></div>
+    </div>
   </div>
-  <div class="shot"><img src="assets/example-report.png" alt="Example BlindSpotter report built from synthetic data: oracle share, drift, unchecked acceptance, predictions against observed values, the four role pairs and a monthly chart" loading="lazy" width="1760" height="2800"></div>
-  <p class="cap"><span class="pill warm">Synthetic data</span> An example report from invented sessions (<code>scripts/make_demo.py</code>). Your report covers your own history.</p>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <div class="eyebrow">Finding 1</div>
+    <h2>I ask for verdicts, rarely for perspectives</h2>
+    <p class="sub">Each row is a pair from the paper: the same kind of help, with the AI settling it on the left and me keeping the call on the right. "Is this convincing?" came up 528 times. "What speaks for and against it?" came up 12 times.</p>
+    <p class="note">The paper wrote these roles for personal questions, so part of the gap on the right comes from the rubric. The direction is still clear.</p>
+  </div>
+  <div class="chart"><h3>Who settles it, by kind of help</h3><p class="cap">Judgment requests by role. Hover a bar for the count.</p><svg id="pairs" height="300"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>The AI settles it</span><span><i class="sw" style="background:var(--self)"></i>I settle it</span></div></div>
+</div></section>
+
+<section><div class="wrap split rev">
+  <div class="chart"><h3>Share of judgment requests the AI settled, by month</h3><p class="cap">With a 95% interval from resampling sessions. April to June come from prompt history only. Hover for details.</p><svg id="drift" height="300"></svg></div>
+  <div>
+    <div class="eyebrow">Finding 2</div>
+    <h2>No drift in nine months</h2>
+    <p class="sub">I predicted the share would rise "because the model got better". It did not: the trend is <b id="driftTxt">+0.2 percentage points per month</b>, with an interval that includes zero, and the same holds within each model.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <div class="eyebrow">Finding 3</div>
+    <h2>The newest models got the fewest calls</h2>
+    <p class="sub">If better models earned more trust, the newest ones should settle the most. Here they settle the least: Fable 5.2 decided 57% of my judgment requests, the Opus 5 and Fable 5 sessions about 74%.</p>
+    <p class="note">I pick models for some tasks, so this shows what came with each model, not what each model caused.</p>
+  </div>
+  <div class="chart"><h3>Share the AI settled, by answering model</h3><p class="cap">Dot = share, line = 95% interval, n = judgment requests. Hover for details.</p><svg id="models" height="300"></svg></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Finding 4</div>
+  <h2>When the AI recommends, I argue back</h2>
+  <p class="sub" style="margin-bottom:26px">I guessed I go along unchecked 50 to 70% of the time. Of the 3,020 times the AI recommended or judged something and I replied, my reply looked like this:</p>
+  <div class="chart"><h3>What my next message did with the recommendation</h3><p class="cap">All 3,020 decision points. Accept hands the call over; verify, modify and challenge keep it. Hover a segment.</p><svg id="uptake" height="110"></svg>
+    <div class="legend" id="uptakeLegend"></div></div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card tile"><div class="v" style="color:var(--self)">65%</div><div class="l">pushback after I asked for a verdict or a decision</div><div class="ci">95% interval 57–71%, n = 543</div></div>
+    <div class="card tile"><div class="v" style="color:var(--self)">76%</div><div class="l">of first drafts the AI wrote for me got changed or rejected</div><div class="ci">95% interval 67–86%, n = 79</div></div>
+    <div class="card tile"><div class="v" style="color:var(--oracle)">5%</div><div class="l">of my prompts were Claude Code's own suggested next prompt, sent as is</div><div class="ci">95% interval 4–6%, n = 6,314</div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split rev">
+  <div class="chart"><h3>Reversed within 14 days, by what I did first</h3><p class="cap">Share of recommendations I went along with and later undid. Line = 95% interval.</p><svg id="reversal" height="240"></svg></div>
+  <div>
+    <div class="eyebrow">Finding 5</div>
+    <h2>Checked advice got undone more often</h2>
+    <p class="sub">About one in eight recommendations I accepted unchecked was reversed within two weeks. Advice I first asked to verify came back more often, likely because I check what I already doubt.</p>
+    <p class="note">Reversal is a proxy and a lower bound: what I later undid, not what was wrong.</p>
+  </div>
 </div></section>
 
 <section id="how"><div class="wrap">
-  <h2>How it works</h2>
-  <p>BlindSpotter is a small pipeline in four stages. Every number in the report comes out of it; nothing is typed in by hand.</p>
-  <div class="grid g2">
-    <div class="card"><h3>1. Data</h3><p>Reads Claude Code transcripts and prompt history, Codex sessions, and ChatGPT or claude.ai exports. Keeps only prompts you typed: automated runs, sub-agent sessions, tool output, slash commands and injected context are dropped, and the data report counts each dropped entry by reason. For a ChatGPT conversation it follows the branch you last saw, so regenerated answers do not count twice.</p></div>
-    <div class="card"><h3>2. Classification</h3><p>A model labels each prompt with the paper's role rubric, each assistant reply with the paper's response rubric, and, where a reply recommends something, your next message with the uptake rubric and later messages with the reversal rubric. Every answer is cached under a fingerprint of the rubric, the model and the item, and every call is logged with its cost, so a rerun gives the same labels and a repeat check only pays for new prompts.</p></div>
-    <div class="card"><h3>3. Analysis</h3><p>Shares with 95% intervals from resampling whole sessions; trends from a regression on months with project and tool held fixed, standard errors clustered by session; the same trend within one model; the last 30 days against everything before.</p></div>
-    <div class="card"><h3>4. Report</h3><p>One HTML page with figures and your predictions next to the results. Each run keeps a dated copy of the numbers, so the next check can say what changed.</p></div>
+  <div class="eyebrow">How it works</div>
+  <h2>Four stages, every number from code</h2>
+  <p class="sub" style="margin-bottom:28px">Nothing in the report is typed by hand. Each stage writes files the next one reads, so a rerun gives the same answer.</p>
+  <div class="pipe">
+    <div class="card"><h3>Collect</h3><p>Reads Claude Code transcripts and prompt history, Codex sessions, and ChatGPT or claude.ai exports. Keeps only prompts you typed and counts every dropped entry by reason.</p></div>
+    <div class="card"><h3>Classify</h3><p>A model of your choice labels prompts and replies with the paper's rubrics, plus uptake and reversal. Answers are cached, so you never pay twice.</p></div>
+    <div class="card"><h3>Analyse</h3><p>Shares with intervals from resampling whole sessions; monthly trends with project and tool held fixed; the same trend within one model.</p></div>
+    <div class="card"><h3>Report</h3><p>One HTML page with your predictions next to the results, and a comparison with your last check.</p></div>
   </div>
-  <p class="mut" style="margin-top:16px;font-size:15.5px">Built and first run on one researcher's own history: 10,205 Claude Code prompts from April to December 2026, with the predictions recorded before the first number. The tool grew out of that study.</p>
 </div></section>
 
-<section id="start"><div class="wrap">
-  <h2>Get started</h2>
-  <p>You need Python 3.11 or newer, and for the classification step either a logged-in Claude Code or an API key for Anthropic, OpenAI or OpenRouter.</p>
-  <pre><code>pip install git+https://github.com/bhanneke/BlindSpotter</code></pre>
+<section id="history"><div class="wrap split">
+  <div>
+    <div class="eyebrow">Build a long history</div>
+    <h2>Drift needs months, and your tools delete them</h2>
+    <p class="sub">Claude Code deletes session transcripts after 30 days by default. The typed prompts survive, without the replies or the model name. By the time the study ran, April to July were mostly gone.</p>
+  </div>
+  <div class="chart"><h3>The study's prompts by month</h3><p class="cap">Blue: full transcript, with reply and model. Gray: prompt history only. December covers 1 to 9 December.</p><svg id="coverage" height="290"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--self)"></i>Full transcript</span><span><i class="sw" style="background:var(--neutral)"></i>Prompt history only</span></div></div>
+</div>
+<div class="wrap" style="margin-top:34px">
   <ol class="steps">
-    <li><div><strong>Guess first</strong><p>Four questions about your own use, saved with a timestamp before you see any number.</p><pre><code>blindspotter predict</code></pre></div></li>
-    <li><div><strong>Collect your prompts</strong><p>Reads Claude Code and Codex sessions and any ChatGPT or claude.ai exports. It leaves out automated runs, tool output and slash commands. Free; nothing leaves your machine.</p><pre><code>blindspotter data
-blindspotter plan        # what classification would send, and how much</code></pre></div></li>
-    <li><div><strong>Classify</strong><p>A model labels each prompt with the paper's rubric. It shows the plan and asks before sending anything. Start with a pilot.</p><pre><code>blindspotter classify --go --limit 20   # pilot
-blindspotter classify --go</code></pre></div></li>
-    <li><div><strong>Read your report</strong><p>A single HTML page with figures, opened from <code>~/.blindspotter/reports/report.html</code>.</p><pre><code>blindspotter report</code></pre></div></li>
-    <li><div><strong>Check how far to trust it</strong><p>Code a blind sample of your own prompts on a local page. You get Cohen's kappa between your labels and the model's.</p><pre><code>blindspotter validate</code></pre></div></li>
-    <li><div><strong>Come back next month</strong><p>New prompts only, compared with the last check.</p><pre><code>blindspotter check --go</code></pre></div></li>
+    <li><div><strong>Stop the loss today</strong><p>Raise Claude Code's retention, copy every session into BlindSpotter's backup, and copy new ones daily. It asks before each step and never deletes anything.</p><pre><code><span class="p">$</span> blindspotter backup setup</code></pre></div></li>
+    <li><div><strong>Recover what is still there</strong><p>Typed prompts survive in <code>~/.claude/history.jsonl</code>, and BlindSpotter reads them. If a machine backup (Time Machine or similar) holds older <code>~/.claude/projects/</code> folders, restore them into <code>~/.blindspotter/backup/claude/projects/</code>.</p></div></li>
+    <li><div><strong>Export your chat apps</strong><p>An export holds every conversation you have not deleted, often years. ChatGPT: Settings → Data controls → Export data. claude.ai: Settings → Privacy → Export data. Drop the <code>.zip</code> into <code>~/.blindspotter/exports/</code>.</p></div></li>
+    <li><div><strong>Check your coverage, then come back monthly</strong><p>The report shows prompts per month and how many still have the reply. Read trends only over covered months.</p><pre><code><span class="p">$</span> blindspotter check --go</code></pre></div></li>
   </ol>
 </div></section>
 
-<section id="backup"><div class="wrap">
-  <h2>Build a long history</h2>
-  <p>Drift shows up over months, and your tools delete what you need to see it. By default Claude Code deletes session transcripts after 30 days. Only your typed prompts survive, without the replies and without the model name, and uptake, reversal and the model test need both.</p>
-  <div class="card cov">
-    <h3>What it looked like for us</h3>
-    <p style="margin-bottom:12px">Prompts per month in our first run. The dark part has the full transcript; the light part is prompt history only. April to July were mostly gone by the time we looked, so the model test and uptake rest mostly on July to December.</p>
-    <div class="cov-row"><span class="cov-m">Apr</span><div class="cov-bar" style="width:100.0%"><div class="cov-full" style="width:6.1%"></div></div><span class="cov-n">1,963<span class="mut"> · 119 full</span></span></div><div class="cov-row"><span class="cov-m">May</span><div class="cov-bar" style="width:45.1%"><div class="cov-full" style="width:0.0%"></div></div><span class="cov-n">886<span class="mut"> · 0 full</span></span></div><div class="cov-row"><span class="cov-m">Jun</span><div class="cov-bar" style="width:12.0%"><div class="cov-full" style="width:0.0%"></div></div><span class="cov-n">235<span class="mut"> · 0 full</span></span></div><div class="cov-row"><span class="cov-m">Jul</span><div class="cov-bar" style="width:54.7%"><div class="cov-full" style="width:32.7%"></div></div><span class="cov-n">1,073<span class="mut"> · 351 full</span></span></div><div class="cov-row"><span class="cov-m">Aug</span><div class="cov-bar" style="width:40.3%"><div class="cov-full" style="width:90.1%"></div></div><span class="cov-n">791<span class="mut"> · 713 full</span></span></div><div class="cov-row"><span class="cov-m">Sep</span><div class="cov-bar" style="width:89.3%"><div class="cov-full" style="width:92.8%"></div></div><span class="cov-n">1,753<span class="mut"> · 1,627 full</span></span></div><div class="cov-row"><span class="cov-m">Oct</span><div class="cov-bar" style="width:64.5%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">1,267<span class="mut"> · 1,267 full</span></span></div><div class="cov-row"><span class="cov-m">Nov</span><div class="cov-bar" style="width:83.5%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">1,640<span class="mut"> · 1,640 full</span></span></div><div class="cov-row"><span class="cov-m">Dec*</span><div class="cov-bar" style="width:30.4%"><div class="cov-full" style="width:100.0%"></div></div><span class="cov-n">597<span class="mut"> · 597 full</span></span></div>
-    <p class="mut" style="font-size:13.5px;margin-top:10px">* December: 1 to 9 December. 10,205 prompts in all; 6,314 with the full transcript, 3,891 history only.</p>
+<section id="start"><div class="wrap split">
+  <div>
+    <div class="eyebrow">Get started</div>
+    <h2>Five commands to your own report</h2>
+    <p class="sub">Python 3.11 or newer. For the classification step: a logged-in Claude Code, or an API key for Anthropic, OpenAI or OpenRouter. Nothing is sent before you say go.</p>
+    <div class="shot" style="margin-top:22px"><img src="assets/example-report.png" alt="Example BlindSpotter report built from synthetic data" loading="lazy" width="1760" height="2800"></div>
+    <p class="note" style="margin-top:8px">The report, shown with invented demo data (<code>scripts/make_demo.py</code>).</p>
   </div>
-  <h3 style="margin-top:28px">What to do, in this order</h3>
-  <ol class="steps">
-    <li><div><strong>Stop the loss today</strong><p>Raise Claude Code's retention, copy every session into BlindSpotter's backup folder, and let it copy new ones daily. It asks before each step and never deletes anything: a session that disappears from <code>~/.claude</code> stays in the backup.</p><pre><code>blindspotter backup setup
-blindspotter backup status   # what is kept where, and for how long</code></pre></div></li>
-    <li><div><strong>Recover what is still there</strong><p>Your typed Claude Code prompts survive in <code>~/.claude/history.jsonl</code> even after the transcripts are gone; BlindSpotter reads them for the oracle share. If a machine backup (Time Machine or similar) holds older copies of <code>~/.claude/projects/</code>, restore those folders into <code>~/.blindspotter/backup/claude/projects/</code>: the next <code>blindspotter data</code> reads them next to the live ones and drops duplicates.</p></div></li>
-    <li><div><strong>Export your chat apps</strong><p>A data export holds every conversation you have not deleted, often years of history, which makes it the longest series most people have. ChatGPT: Settings → Data controls → Export data. claude.ai: Settings → Privacy → Export data. Put the <code>.zip</code> into <code>~/.blindspotter/exports/</code>, and add a new export every month or two.</p></div></li>
-    <li><div><strong>Check your coverage</strong><p>The report ends with prompts per month and how many of them have the reply. Read the trends only over months that are covered.</p></div></li>
-    <li><div><strong>Come back monthly</strong><p>Each check adds the new month, and the backup keeps the old ones.</p><pre><code>blindspotter check --go</code></pre></div></li>
-  </ol>
-  <div class="tablewrap" style="margin-top:22px"><table class="plain">
-    <tr><th>Tool</th><th>Where your history lives</th><th>What happens to it</th></tr>
-    <tr><td>Claude Code</td><td><code>~/.claude/projects/</code></td><td>Deleted after <code>cleanupPeriodDays</code>, <strong>30 days</strong> by default. Typed prompts survive in <code>~/.claude/history.jsonl</code>.</td></tr>
-    <tr><td>Codex</td><td><code>~/.codex/sessions/</code></td><td>Kept until you delete it.</td></tr>
-    <tr><td>ChatGPT, claude.ai</td><td>Online</td><td>Reaches your machine only through a data export.</td></tr>
-  </table></div>
-</div></section>
+  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><code><span class="p">$</span> pip install git+https://github.com/bhanneke/BlindSpotter
 
-<section id="privacy"><div class="wrap">
-  <h2>Who sees your prompts</h2>
-  <p>Collecting, planning, reporting, validation and backup all run on your machine. Only <code>classify</code> sends anything: prompt texts, with the end of the assistant's previous reply as context, to the model you choose. It shows the plan and asks first.</p>
-  <div class="tablewrap"><table class="plain">
-    <tr><th>Judge</th><th>Needs</th><th>Notes</th></tr>
-    <tr><td><span class="pill">claude-cli</span> default</td><td>a logged-in Claude Code</td><td>Runs <code>claude -p</code> with no tools and no saved session. Counts against your plan.</td></tr>
-    <tr><td><span class="pill">anthropic</span></td><td><code>ANTHROPIC_API_KEY</code> or <code>ant auth login</code></td><td>Default model Claude Haiku 5.5.</td></tr>
-    <tr><td><span class="pill">openai</span></td><td><code>OPENAI_API_KEY</code></td><td>Choose the model in <code>settings.toml</code>.</td></tr>
-    <tr><td><span class="pill">openrouter</span></td><td><code>OPENROUTER_API_KEY</code></td><td>Any model OpenRouter lists.</td></tr>
-  </table></div>
-  <p class="mut" style="margin-top:14px">Your ChatGPT history goes to whichever judge you pick. Pick a provider you are comfortable sending it to.</p>
+<span class="c"># 1. four guesses about yourself, before any number</span>
+<span class="p">$</span> blindspotter predict
+
+<span class="c"># 2. collect your prompts (free, stays on your machine)</span>
+<span class="p">$</span> blindspotter data
+<span class="p">$</span> blindspotter plan          <span class="c"># what would be sent</span>
+
+<span class="c"># 3. classify (asks first; pilot with --limit 20)</span>
+<span class="p">$</span> blindspotter classify --go
+
+<span class="c"># 4. your report</span>
+<span class="p">$</span> blindspotter report
+
+<span class="c"># 5. trust check: code a blind sample yourself</span>
+<span class="p">$</span> blindspotter validate
+
+<span class="c"># every month after that</span>
+<span class="p">$</span> blindspotter check --go</code></pre></div>
 </div></section>
 
 <section id="method"><div class="wrap">
-  <h2>Method and limits</h2>
   <div class="grid g2">
-    <div class="card"><h3>Where the measures come from</h3><p>The role rubric and the response rubric are the judge instructions from Cheng, Ibrahim, Liu, Lam, Padmakumar, Madibekov, Yang and Jurafsky, "LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions" (<a href="https://arxiv.org/abs/2609.14849">arXiv 2609.14849</a>), downloaded word for word from the authors' release at <a href="https://osf.io/8k6xg">osf.io/8k6xg</a> <a class="ref" href="#ref-1">[1]</a><a class="ref" href="#ref-2">[2]</a>. For work prompts the tool adds three marked passages; tests check that the rest is unchanged.</p></div>
-    <div class="card"><h3>What BlindSpotter adds</h3><p>The paper does not measure what people do with the answers. BlindSpotter adds <strong>uptake</strong> (accept, check, change or challenge a recommendation) and <strong>reversal</strong> (undoing advice later), plus the within-model trend and repeat checks.</p></div>
-    <div class="card"><h3>Limits</h3><p>A model codes the prompts, and its errors carry into every number; run <code>validate</code> before trusting one. Reversal is a lower bound and a proxy: what you later undid, not what was wrong. You choose models for some tasks, so the model comparison describes what came with each model. Candidate reversals are found with English correction words.</p></div>
-    <div class="card"><h3>Validated against a person?</h3><p>Only if you do it. <code>blindspotter validate</code> measures how far the model's labels agree with yours (Cohen's kappa <a class="ref" href="#ref-3">[3]</a>), on your data and with the judge you chose. Until you have run it, the report says "unvalidated".</p></div>
+    <div>
+      <div class="eyebrow">Privacy</div>
+      <h3 style="font-size:24px;margin-bottom:12px">Who sees your prompts</h3>
+      <p class="mut" style="font-size:15.5px">Collecting, planning, reporting, validation and backup run on your machine. Only <code>classify</code> sends anything: prompt texts, with the end of the assistant's previous reply as context, to the model you choose, after it shows the plan and asks.</p>
+      <div class="tablewrap"><table class="plain">
+        <tr><th>Judge</th><th>Needs</th></tr>
+        <tr><td><code>claude-cli</code> (default)</td><td>a logged-in Claude Code; counts against your plan</td></tr>
+        <tr><td><code>anthropic</code></td><td><code>ANTHROPIC_API_KEY</code> or <code>ant auth login</code></td></tr>
+        <tr><td><code>openai</code></td><td><code>OPENAI_API_KEY</code></td></tr>
+        <tr><td><code>openrouter</code></td><td><code>OPENROUTER_API_KEY</code>, any listed model</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <div class="eyebrow">Method and limits</div>
+      <h3 style="font-size:24px;margin-bottom:12px">What it measures, and what it can't</h3>
+      <p class="mut" style="font-size:15.5px">The role and response rubrics are the judge instructions of Cheng et al. <a class="ref" href="#ref-1">[1]</a>, downloaded word for word from the authors' release <a class="ref" href="#ref-2">[2]</a> on first use and checked against a fingerprint. For work prompts BlindSpotter adds three marked passages. It adds two measures the paper does not have: <b>uptake</b> and <b>reversal</b>.</p>
+      <p class="mut" style="font-size:15.5px">A model codes the prompts, and its errors carry into every number; <code>blindspotter validate</code> measures its agreement with you (Cohen's kappa <a class="ref" href="#ref-3">[3]</a>). Reversal is a lower bound. Model comparisons describe what came with each model, since you choose them.</p>
+    </div>
+  </div>
+  <div style="margin-top:40px">
+    <div class="eyebrow" id="references">References</div>
+    <ol class="refs">
+      <li id="ref-1">Cheng, M., Ibrahim, L., Liu, G., Lam, M. S., Padmakumar, V., Madibekov, N., Yang, D., &amp; Jurafsky, D. (2026). LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions. arXiv:2609.14849. <a href="https://arxiv.org/abs/2609.14849">arxiv.org/abs/2609.14849</a></li>
+      <li id="ref-2">Cheng, M., et al. (2026). Code, data and judge prompts for "LLMs as Oracles". Open Science Framework. <a href="https://osf.io/8k6xg">osf.io/8k6xg</a></li>
+      <li id="ref-3">Cohen, J. (1960). A coefficient of agreement for nominal scales. <em>Educational and Psychological Measurement</em>, 20(1), 37&ndash;46. <a href="https://doi.org/10.1177/001316446002000104">doi.org/10.1177/001316446002000104</a></li>
+    </ol>
+    <p class="note">BlindSpotter is an independent tool; the authors of [1] did not build or review it.</p>
   </div>
 </div></section>
 
-<section id="references"><div class="wrap">
-  <h2>References</h2>
-  <ol class="refs">
-    <li id="ref-1">Cheng, M., Ibrahim, L., Liu, G., Lam, M. S., Padmakumar, V., Madibekov, N., Yang, D., &amp; Jurafsky, D. (2026). LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions. arXiv:2609.14849. <a href="https://arxiv.org/abs/2609.14849">arxiv.org/abs/2609.14849</a></li>
-    <li id="ref-2">Cheng, M., et al. (2026). Code, data and judge prompts for "LLMs as Oracles". Open Science Framework. <a href="https://osf.io/8k6xg">osf.io/8k6xg</a></li>
-    <li id="ref-3">Cohen, J. (1960). A coefficient of agreement for nominal scales. <em>Educational and Psychological Measurement</em>, 20(1), 37&ndash;46. <a href="https://doi.org/10.1177/001316446002000104">doi.org/10.1177/001316446002000104</a></li>
-  </ol>
-  <p class="mut" style="font-size:15px">BlindSpotter is an independent tool. The authors of [1] did not build or review it.</p>
-</div></section>
-
 <footer><div class="wrap">
-  <p>BlindSpotter runs on your machine and collects no data. Code under the MIT License. The paper's two rubrics are not part of this repository: BlindSpotter downloads them from the authors' release on first use and checks them against a fingerprint.</p>
+  <p>BlindSpotter runs on your machine and collects no data. Code under the MIT License. The paper's two rubrics are not part of the repository; BlindSpotter downloads them from the authors' release on first use. <a href="https://github.com/bhanneke/BlindSpotter">github.com/bhanneke/BlindSpotter</a></p>
 </div></footer>
 
+<!-- Case-study numbers: output of the LLM_Usage_Awareness study pipeline (results/analysis.json, data_report.json),
+     run 2026-12-10/11, judge Claude Haiku via claude -p, labels not hand-validated. -->
+<script id="data" type="application/json">
+{"oracle":{"share":0.6881,"lo":0.6554,"hi":0.7151,"n":2392},
+ "accept":{"share":0.3226,"lo":0.2776,"hi":0.3705,"n":2604},
+ "pred":{"oracle":[0.5,1.0],"accept":[0.5,0.7]},
+ "roles":{"Interpreter":191,"Contextualizer":11,"Evaluator":528,"Deliberator":12,"Decision-maker":758,"Strategist":514,"Ghost-writer":169,"Editor":209},
+ "monthly":[["Apr",0.6817,0.6212,0.7295,399],["May",0.8,0.7284,0.8572,125],["Jun",0.8611,0.7708,1.0,36],["Jul",0.6786,0.6445,0.7283,280],["Aug",0.7682,0.7024,0.8253,233],["Sep",0.6972,0.6178,0.7496,469],["Oct",0.6324,0.5563,0.7239,340],["Nov",0.6464,0.5887,0.6988,379],["Dec",0.6641,0.5976,0.7462,131]],
+ "drift":{"coef":0.00205,"lo":-0.01497,"hi":0.01907},
+ "models":[["Opus 4.8",0.7429,0.6154,0.8824,35],["Fable 5",0.739,0.6746,0.805,249],["Opus 5",0.7368,0.6204,0.7952,209],["Fable 5.1",0.6845,0.5145,0.7695,206],["Opus 5.5",0.6722,0.6312,0.7126,726],["Fable 5.2",0.5658,0.4884,0.6441,152]],
+ "uptake":[["accept",840],["verify",311],["modify",635],["challenge",818],["confused",54],["unrelated",362]],
+ "reversal":[["accept",0.1179,0.082,0.1517,840],["modify",0.1465,0.0959,0.1901,635],["verify",0.1865,0.1136,0.2421,311]],
+ "coverage":[["Apr",1963,119],["May",886,0],["Jun",235,0],["Jul",1073,351],["Aug",791,713],["Sep",1753,1627],["Oct",1267,1267],["Nov",1640,1640],["Dec",597,597]]}
+</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('data').textContent);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const pct = (x, d=0) => (100*x).toFixed(d) + '%';
+const fmt = n => n.toLocaleString('en-US');
+const tip = document.getElementById('tip');
+function showTip(ev, html){ tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(ev.clientX + 14, innerWidth - 270); tip.style.left = x + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+function hover(node, html){ node.addEventListener('mousemove', e => showTip(e, html)); node.addEventListener('mouseleave', hideTip); node.style.cursor = 'default'; }
+const W = svg => svg.getBoundingClientRect().width || svg.parentNode.clientWidth;
+function inkOn(hex){ const h = hex.replace('#',''); const [r,g,b] = [0,2,4].map(i => parseInt(h.substr(i,2),16)/255).map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4)); return (0.2126*r + 0.7152*g + 0.0722*b) > 0.35 ? '#111316' : '#ffffff'; }
+const UPC = {accept:'--oracle', verify:'--r1', modify:'--r2', challenge:'--r3', confused:'--neutral', unrelated:'--neutral'};
+
+/* hero unit chart: one dot per judgment request, columns = months, oracle at the bottom */
+function unit(){
+  const c = document.getElementById('unit'), r = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight; c.width = w*r; c.height = h*r;
+  const g = c.getContext('2d'); g.scale(r, r);
+  const months = D.monthly, cols = months.length, gap = 10, labelH = 18;
+  const colW = (w - gap*(cols-1)) / cols;
+  const maxN = Math.max(...months.map(m => m[4]));
+  // dot size so the tallest column fits
+  let s = 2; for (let t = 7; t >= 2; t -= 0.25) { const per = Math.floor(colW / t); if (Math.ceil(maxN/per) * t <= h - labelH - 4) { s = t; break; } }
+  const per = Math.max(1, Math.floor(colW / s));
+  const O = css('--oracle'), S = css('--self'), M = css('--mut');
+  const dots = [];
+  months.forEach((m, i) => {
+    const n = m[4], o = Math.round(m[1]*n), x0 = i*(colW+gap);
+    for (let k = 0; k < n; k++) {
+      const row = Math.floor(k/per), col = k % per;
+      dots.push({x: x0 + col*s + s/2, y: h - labelH - row*s - s/2, c: k < o ? O : S, d: Math.random()*0.6 + row*0.004});
+    }
+  });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, end = Math.max(...dots.map(d => d.d)) + 0.75;
+  let t0 = null;
+  function frame(t){
+    if (t0 === null) t0 = t;
+    const p = reduce ? end : (t - t0)/1000;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = M; g.font = '12px system-ui'; g.textAlign = 'center';
+    months.forEach((m, i) => g.fillText(m[0], i*(colW+gap) + colW/2, h - 3));
+    for (const d of dots) {
+      const q = Math.max(0, Math.min(1, (p - d.d)/0.7)); if (!q) continue;
+      const e = 1 - Math.pow(1-q, 3);
+      g.fillStyle = d.c; g.globalAlpha = .9*q;
+      g.beginPath(); g.arc(d.x, d.y - (1-e)*60, Math.max(0.8, s*0.44), 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    if (p < end) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setTimeout(() => { if (t0 === null) t0 = 0; frame(t0 + end*1000); }, (end + 0.5)*1000);  // final state even if frames are throttled
+  c.onmousemove = e => { const b = c.getBoundingClientRect(), x = e.clientX - b.left, i = Math.floor(x/(colW+gap)); const m = months[i]; if (!m) return hideTip();
+    showTip(e, `<b>${m[0]} 2026</b><br>${fmt(m[4])} judgment requests<br>AI settled ${pct(m[1])}`); };
+  c.onmouseleave = hideTip;
+}
+
+/* guess game */
+document.querySelectorAll('.q').forEach(q => {
+  const i = +q.dataset.q, inp = q.querySelector('input'), out = q.querySelector('.gv'), btn = q.querySelector('.reveal');
+  inp.oninput = () => out.textContent = inp.value + '%';
+  btn.onclick = () => {
+    btn.disabled = true; inp.disabled = true; q.querySelector('.answer').classList.add('on');
+    const guess = inp.value/100, A = i ? D.accept : D.oracle, P = i ? D.pred.accept : D.pred.oracle;
+    gauge(q.querySelector('.gauge'), guess, A, P);
+    const v = q.querySelector('.verdict');
+    v.innerHTML = i
+      ? `Actual: <b>${pct(A.share,1)}</b> (95% interval ${pct(A.lo)}–${pct(A.hi)}). I predicted 50–70%, so <b>I push back far more than I thought</b>. Your guess was ${Math.abs(guess - A.share) < .08 ? 'close' : (guess > A.share ? 'too high' : 'too low')}.`
+      : `Actual: <b>${pct(A.share,1)}</b> (95% interval ${pct(A.lo)}–${pct(A.hi)}). I predicted over 50%, so <b>I got this one right</b>. Your guess was ${Math.abs(guess - A.share) < .08 ? 'close' : (guess > A.share ? 'too high' : 'too low')}.`;
+  };
+});
+function gauge(svg, guess, A, P){
+  svg.innerHTML = ''; const w = W(svg), m = 44, y = 34, x = v => m + v*(w - 2*m);
+  el('rect', {x: m, y: y-5, width: w-2*m, height: 10, rx: 5, fill: css('--line')}, svg);
+  el('text', {x: m-10, y: y+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = '0%';
+  el('text', {x: w-m+10, y: y+4, 'text-anchor': 'start', fill: css('--mut'), 'font-size': 12}, svg).textContent = '100%';
+  el('rect', {x: x(P[0]), y: y-5, width: x(P[1]) - x(P[0]), height: 10, rx: 5, fill: css('--line2')}, svg);
+  el('text', {x: (x(P[0]) + x(P[1]))/2, y: y+52, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = 'my prediction ' + (P[1] >= 1 ? 'over ' + pct(P[0]) : pct(P[0]) + '–' + pct(P[1]));
+  el('rect', {x: x(A.lo), y: y-7, width: x(A.hi) - x(A.lo), height: 14, rx: 7, fill: css('--oracle'), opacity: .35}, svg);
+  const a = el('circle', {cx: x(A.share), cy: y, r: 8, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+  el('text', {x: x(A.share), y: y-16, 'text-anchor': 'middle', class: 'lblb'}, svg).textContent = 'actual ' + pct(A.share);
+  const gx = x(guess); el('line', {x1: gx, x2: gx, y1: y-12, y2: y+12, stroke: css('--fg'), 'stroke-width': 2}, svg);
+  el('text', {x: gx, y: y+30, 'text-anchor': 'middle', class: 'lbl'}, svg).textContent = 'you ' + pct(guess);
+  svg.setAttribute('height', y + 62);
+  hover(a, `<b>Actual ${pct(A.share,1)}</b><br>95% interval ${pct(A.lo,1)}–${pct(A.hi,1)}<br>n = ${fmt(A.n)}`);
+}
+
+/* finding 1: butterfly */
+function pairs(){
+  const svg = document.getElementById('pairs'); svg.innerHTML = '';
+  const w = W(svg), rows = [['Interpreter','Contextualizer','interpret'],['Evaluator','Deliberator','judge'],['Decision-maker','Strategist','decide'],['Ghost-writer','Editor','write']];
+  const mid = w/2, lab = Math.min(110, w*0.24), max = 758, half = mid - lab/2 - 8, rh = 62, top = 18;
+  rows.forEach((r, i) => {
+    const y = top + i*rh, o = D.roles[r[0]], s = D.roles[r[1]], bw = o/max*half, sw = s/max*half;
+    el('text', {x: mid, y: y+19, 'text-anchor': 'middle', class: 'lbl', fill: css('--mut')}, svg).textContent = r[2];
+    const bo = el('rect', {x: mid - lab/2 - bw, y: y+4, width: Math.max(bw, 2), height: 22, rx: 4, fill: css('--oracle')}, svg);
+    const bs = el('rect', {x: mid + lab/2, y: y+4, width: Math.max(sw, 2), height: 22, rx: 4, fill: css('--self')}, svg);
+    el('text', {x: mid - lab/2 - 4, y: y+44, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = `${r[0]} · ${fmt(o)}`;
+    el('text', {x: mid + lab/2 + 4, y: y+44, 'text-anchor': 'start', class: 'lbl'}, svg).textContent = `${r[1]} · ${fmt(s)}`;
+    hover(bo, `<b>${r[0]}</b>: the AI settles it<br>${fmt(o)} prompts`); hover(bs, `<b>${r[1]}</b>: I settle it<br>${fmt(s)} prompts`);
+  });
+  svg.setAttribute('height', top + rows.length*rh);
+}
+
+/* line with interval band */
+function drift(){
+  const svg = document.getElementById('drift'); svg.innerHTML = '';
+  const w = W(svg), h = 300, L = 40, R = 12, T = 14, B = 30, M = D.monthly;
+  const x = i => L + i*(w - L - R)/(M.length - 1), y = v => T + (1 - (v - .4)/.6)*(h - T - B);
+  [.4,.6,.8,1].forEach(v => { el('line', {x1: L, x2: w-R, y1: y(v), y2: y(v), class: 'gridl'}, svg); el('text', {x: L-8, y: y(v)+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
+  const band = M.map((m, i) => `${x(i)},${y(m[3])}`).join(' ') + ' ' + M.slice().reverse().map((m, j) => `${x(M.length-1-j)},${y(m[2])}`).join(' ');
+  el('polygon', {points: band, fill: css('--oracle'), opacity: .16}, svg);
+  el('rect', {x: x(0)-6, y: T, width: x(2)-x(0)+12, height: h-T-B, fill: css('--line'), opacity: .35, rx: 6}, svg);
+  el('text', {x: (x(0)+x(2))/2, y: h-B-8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 11}, svg).textContent = 'prompt history only';
+  el('polyline', {points: M.map((m, i) => `${x(i)},${y(m[1])}`).join(' '), fill: 'none', stroke: css('--oracle'), 'stroke-width': 2.2, 'stroke-linejoin': 'round'}, svg);
+  M.forEach((m, i) => {
+    el('text', {x: x(i), y: h-8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = m[0];
+    const c = el('circle', {cx: x(i), cy: y(m[1]), r: 4.5, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+    const hit = el('rect', {x: x(i)-18, y: T, width: 36, height: h-T-B, fill: 'transparent'}, svg);
+    hover(hit, `<b>${m[0]} 2026</b><br>AI settled ${pct(m[1],1)}<br>95% interval ${pct(m[2])}–${pct(m[3])}<br>n = ${fmt(m[4])}`);
+  });
+  document.getElementById('driftTxt').textContent = `${(100*D.drift.coef >= 0 ? '+' : '') + (100*D.drift.coef).toFixed(1)} percentage points per month`;
+}
+
+/* dot plot by model */
+function models(){
+  const svg = document.getElementById('models'); svg.innerHTML = '';
+  const w = W(svg), M = D.models, L = 86, R = 70, T = 8, rh = 44, x = v => L + (v - .4)/.6*(w - L - R);
+  [.4,.6,.8,1].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + M.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + M.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
+  M.forEach((m, i) => {
+    const yy = T + i*rh + rh/2;
+    el('text', {x: L-12, y: yy+4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = m[0];
+    el('line', {x1: x(m[2]), x2: x(Math.min(m[3], 1)), y1: yy, y2: yy, stroke: css('--oracle'), 'stroke-width': 2, opacity: .55, 'stroke-linecap': 'round'}, svg);
+    const c = el('circle', {cx: x(m[1]), cy: yy, r: 7, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+    el('text', {x: w - R + 10, y: yy+4, class: 'lbl', fill: css('--mut')}, svg).textContent = 'n = ' + m[4];
+    const hit = el('rect', {x: L, y: yy - rh/2, width: w-L-R, height: rh, fill: 'transparent'}, svg);
+    hover(hit, `<b>${m[0]}</b><br>AI settled ${pct(m[1],1)}<br>95% interval ${pct(m[2])}–${pct(Math.min(m[3],1))}<br>n = ${fmt(m[4])} judgment requests`);
+  });
+  svg.setAttribute('height', T + M.length*rh + 24);
+}
+
+/* 100% stacked bar */
+function uptake(){
+  const svg = document.getElementById('uptake'); svg.innerHTML = '';
+  const w = W(svg), U = D.uptake, tot = U.reduce((a, b) => a + b[1], 0), y = 10, h = 54; let x = 0;
+  U.forEach(([k, n]) => {
+    const bw = n/tot*w, r = el('rect', {x: x + 1, y, width: Math.max(bw - 2, 1), height: h, rx: 4, fill: css(UPC[k])}, svg);
+    if (bw > 64) { const ink = inkOn(css(UPC[k])); const t = el('text', {x: x + 10, y: y + 24, 'font-size': 13, 'font-weight': 650, fill: ink}, svg); t.textContent = pct(n/tot); const t2 = el('text', {x: x + 10, y: y + 42, 'font-size': 12, fill: ink}, svg); t2.textContent = k; }
+    hover(r, `<b>${k}</b><br>${fmt(n)} of ${fmt(tot)} (${pct(n/tot,1)})`);
+    x += bw;
+  });
+  const lg = document.getElementById('uptakeLegend'); lg.innerHTML = U.map(([k]) => `<span><i class="sw" style="background:var(${UPC[k]})"></i>${k}</span>`).join('');
+}
+
+/* bars with intervals */
+function reversal(){
+  const svg = document.getElementById('reversal'); svg.innerHTML = '';
+  const w = W(svg), Rv = D.reversal, L = 70, R = 60, T = 6, rh = 64, x = v => L + v/.3*(w - L - R);
+  [0,.1,.2,.3].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + Rv.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + Rv.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
+  Rv.forEach((r, i) => {
+    const yy = T + i*rh + 14;
+    el('text', {x: L-12, y: yy+19, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = r[0];
+    const b = el('rect', {x: L, y: yy, width: x(r[1]) - L, height: 28, rx: 4, fill: css(UPC[r[0]])}, svg);
+    el('line', {x1: x(r[2]), x2: x(r[3]), y1: yy+14, y2: yy+14, stroke: css('--fg'), 'stroke-width': 1.5, opacity: .7}, svg);
+    el('text', {x: x(r[3]) + 8, y: yy+19, class: 'lblb'}, svg).textContent = pct(r[1]);
+    hover(b, `<b>${r[0]}</b> first, reversed later: ${pct(r[1],1)}<br>95% interval ${pct(r[2],1)}–${pct(r[3],1)}<br>n = ${fmt(r[4])}`);
+  });
+  svg.setAttribute('height', T + Rv.length*rh + 24);
+}
+
+/* coverage: stacked columns */
+function coverage(){
+  const svg = document.getElementById('coverage'); svg.innerHTML = '';
+  const w = W(svg), h = 290, L = 44, R = 6, T = 10, B = 26, C = D.coverage, max = 2000;
+  const bw = (w - L - R)/C.length, y = v => T + (1 - v/max)*(h - T - B);
+  [0, 1000, 2000].forEach(v => { el('line', {x1: L, x2: w-R, y1: y(v), y2: y(v), class: 'gridl'}, svg); el('text', {x: L-8, y: y(v)+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = v ? (v/1000) + 'k' : '0'; });
+  C.forEach(([m, n, f], i) => {
+    const x0 = L + i*bw + 4, wd = bw - 8;
+    const a = el('rect', {x: x0, y: y(n), width: wd, height: y(f) - y(n), rx: 3, fill: css('--neutral')}, svg);
+    const b = f ? el('rect', {x: x0, y: y(f) + (n > f ? 2 : 0), width: wd, height: Math.max(0, y(0) - y(f) - (n > f ? 2 : 0)), rx: 3, fill: css('--self')}, svg) : null;
+    el('text', {x: x0 + wd/2, y: h - 8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = m;
+    const hit = el('rect', {x: x0, y: T, width: wd, height: h - T - B, fill: 'transparent'}, svg);
+    hover(hit, `<b>${m} 2026</b><br>${fmt(n)} prompts<br>${fmt(f)} with full transcript (${pct(f/n)})<br>${fmt(n - f)} prompt history only`);
+  });
+}
+
+function all(){ unit(); pairs(); drift(); models(); uptake(); reversal(); coverage();
+  document.querySelectorAll('.q .answer.on').forEach(a => { const q = a.closest('.q'), i = +q.dataset.q; gauge(q.querySelector('.gauge'), q.querySelector('input').value/100, i ? D.accept : D.oracle, i ? D.pred.accept : D.pred.oracle); }); }
+all();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(all, 150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all);
+})();
+</script>
 </body>
 </html>
