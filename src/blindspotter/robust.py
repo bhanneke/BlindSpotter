@@ -25,6 +25,14 @@ from .analyze import share_ci
 from .util import DEFAULT_ROBUSTNESS, ORACLE_ROLES, Workspace, read_json, read_table, write_json
 from .validate import kappa
 
+def _norm(s):
+    """Labels as comparable text; numeric degrees (2 or 2.0) become "2"."""
+    try:
+        return s.astype(float).astype(int).astype(str)
+    except (TypeError, ValueError):
+        return s.astype(str)
+
+
 FIELD = {"roles_work": "label", "response": "aleatoric_degree", "uptake": "uptake"}
 BINARY_LABEL = {"roles_work": "oracle vs not", "response": "decision point vs not", "uptake": "accept vs not"}
 
@@ -124,7 +132,7 @@ def analyse(ws: Workspace, cfg: dict[str, Any]) -> dict[str, Any]:
             m = J[a][["prompt_id", field]].merge(J[b][["prompt_id", field]], on="prompt_id", suffixes=("_a", "_b"))
             if m.empty:
                 continue
-            xa, xb = m[f"{field}_a"].astype(str), m[f"{field}_b"].astype(str)
+            xa, xb = _norm(m[f"{field}_a"]), _norm(m[f"{field}_b"])
             ba, bb = _binary(name, m[f"{field}_a"]).astype(str), _binary(name, m[f"{field}_b"]).astype(str)
             r["pairs"].append({"a": a, "b": b, "n": int(len(m)), "agreement": float((xa.values == xb.values).mean()),
                                "kappa": kappa(xa, xb), "binary_kappa": kappa(ba, bb)})
@@ -134,7 +142,7 @@ def analyse(ws: Workspace, cfg: dict[str, Any]) -> dict[str, Any]:
             t = col if t is None else t.merge(col, on="prompt_id")
         if t is not None and not t.empty:
             t = t.set_index("prompt_id")
-            full, bins = t.astype(str), t.apply(lambda c: _binary(name, c)).astype(str)
+            full, bins = t.apply(_norm), t.apply(lambda c: _binary(name, c)).astype(str)
             r["all"] = {"coders": list(t.columns), "n": int(len(t)), "fleiss": _fleiss(full), "fleiss_binary": _fleiss(bins),
                         "unanimous": float((full.nunique(axis=1) == 1).mean())}
         for k, d in J.items():
