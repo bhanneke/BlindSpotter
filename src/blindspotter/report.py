@@ -175,6 +175,24 @@ def build(ws: Workspace, cfg: dict[str, Any]) -> str:
                 a(f"- {label}: {pct(then['share'])} → {pct(now['share'])} (n {then['n']:,} → {now['n']:,}).")
         a("")
 
+    RB = read_json(ws.reports / "robustness.json", {})
+    if RB:
+        a("## Robustness of the coding\n")
+        a("The same random sample, coded by several judges. Kappa: 1 = perfect agreement, 0 = no better than chance.\n")
+        kf = lambda v: "–" if v is None else f"{v:.2f}"
+        labels = {"roles_work": ("Role rubric", "oracle share of role requests"), "response": ("Response rubric", "share of replies that recommend or judge"),
+                  "uptake": ("Uptake rubric", "unchecked acceptance")}
+        for name, r in RB.items():
+            lab, head = labels[name]
+            a(f"**{lab}**\n")
+            a("| Judges | n | agreement | kappa | kappa on the yes/no split |\n|---|---|---|---|---|")
+            for q in r["pairs"]:
+                a(f"| {q['a']} vs {q['b']} | {q['n']} | {pct(q['agreement'])} | {kf(q['kappa'])} | {kf(q['binary_kappa'])} |")
+            al = r.get("all")
+            if al:
+                a(f"\nAll {len(al['coders'])} coders on {al['n']} common items: Fleiss' kappa {kf(al['fleiss'])} "
+                  f"({kf(al['fleiss_binary'])} on the yes/no split); all agree on {pct(al['unanimous'])}.")
+            a("\n" + head.capitalize() + " by judge, same sample: " + "; ".join(f"{k} {ci(s)}" for k, s in r["headline"].items()) + ".\n")
     a("## Coverage and limits\n")
     cov = A.get("coverage", {})
     a("Prompts by month (with the AI's reply in brackets; uptake, reversal and the model test need the reply): "

@@ -101,7 +101,7 @@ class Run:
         mx, cx = int(jc["max_chars"]), int(jc["context_chars"])
         cache_path = self.ws.cache / f"{name}.json"
         cache: dict[str, Any] = json.loads(cache_path.read_text()) if cache_path.is_file() else {}
-        fp = j.fingerprint(self.model)
+        fp = j.fingerprint(self.model + jc.get("fingerprint_suffix", ""))  # a replicate run gets its own cache keys
         rows = []
         for it in items:
             if name == "reversal" and not it["candidates"]:

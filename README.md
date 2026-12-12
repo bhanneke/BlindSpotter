@@ -44,6 +44,19 @@ To trust the numbers, code a blind sample yourself:
     blindspotter validate         # a local page at http://127.0.0.1:8813; each click is saved
     blindspotter validate --score # Cohen's kappa between you and the judge
 
+To see whether the numbers depend on the model that coded them, recode random samples with other judges:
+
+    blindspotter robustness       # plan: calls per judge, nothing sent
+    blindspotter robustness --go  # recode, then a "Robustness of the coding" section in the report
+
+The default judges, set under `[robustness]` in `settings.toml`, are a rerun of the main model with another batch
+seed (does the judge agree with itself?) and Sonnet. Any backend works, including OpenAI or OpenRouter models from
+other model families. The report gives:
+- agreement and Cohen's kappa for each pair of judges, on the full label and on the yes/no split behind each
+  headline;
+- Fleiss' kappa across all judges;
+- each judge's oracle share and unchecked acceptance on the same sample.
+
 ## How it works
 
 BlindSpotter is a four-stage pipeline. Every number in the report comes out of it.

@@ -57,7 +57,24 @@ reversal_max_candidates = 8
 min_prompts_per_model = 100
 # Repeat checks compare the last this-many days with everything before.
 recent_days = 30
+
+[robustness]
+# `blindspotter robustness --go` recodes random samples with other judges and reports how far they agree with the
+# main run (Cohen's kappa per pair, Fleiss' kappa for all) and what each judge's headline numbers would be.
+# A rerun of the main model with another batch seed and its own cache key tests whether the judge agrees with itself.
+seed = 2026
+n_prompts = 400
+n_replies = 200
+n_uptake = 200
+judges = [
+  { tag = "rerun", backend = "claude-cli", model = "haiku", seed = 7, fingerprint_suffix = "#replicate-1" },
+  { tag = "sonnet", backend = "claude-cli", model = "sonnet" },
+]
 """
+
+DEFAULT_ROBUSTNESS = {"seed": 2026, "n_prompts": 400, "n_replies": 200, "n_uptake": 200, "judges": [
+    {"tag": "rerun", "backend": "claude-cli", "model": "haiku", "seed": 7, "fingerprint_suffix": "#replicate-1"},
+    {"tag": "sonnet", "backend": "claude-cli", "model": "sonnet"}]}
 
 
 class Workspace:

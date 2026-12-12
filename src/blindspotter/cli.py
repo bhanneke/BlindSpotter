@@ -8,6 +8,7 @@
   blindspotter report              analysis + report (reports/report.html)
   blindspotter check               the repeat check: data, classify new prompts only, report, compare with last time
   blindspotter validate            code a blind sample yourself (local page), then `validate --score`
+  blindspotter robustness --go     recode random samples with other judges; agreement + headline per judge
   blindspotter backup status|run|setup   keep the transcripts drift detection needs
 
 All files live in one workspace folder (default ~/.blindspotter, or --dir / $BLINDSPOTTER_DIR), settings in
@@ -20,7 +21,7 @@ import argparse
 import json
 import sys
 
-from . import analyze, backup, classify, coder, data, predict, report, validate
+from . import analyze, backup, classify, coder, data, predict, report, robust, validate
 from .util import Workspace
 
 
@@ -80,6 +81,10 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--limit", type=int, default=None, help="at most this many items per judge (pilot)")
         p.add_argument("--max-calls", type=int, default=None, help="stop after this many calls")
     sub.add_parser("report")
+    p = sub.add_parser("robustness", help="recode random samples with the judges in [robustness] and compare")
+    p.add_argument("--go", action="store_true")
+    p.add_argument("--yes", action="store_true")
+    p.add_argument("--max-calls", type=int, default=None)
     p = sub.add_parser("validate")
     p.add_argument("--score", action="store_true")
     p.add_argument("--n", type=int, default=120)
@@ -119,8 +124,21 @@ def main(argv: list[str] | None = None) -> None:
             if _confirm("No predictions recorded. Record them now, before you see any number?", False):
                 predict.ask(ws)
         analyze.analyze(ws, cfg)
+        robust.analyse(ws, cfg)
         report.build(ws, cfg)
         print(f"Report: {ws.reports / 'report.html'}")
+    elif args.cmd == "robustness":
+        plan = robust.run(ws, cfg, go=False)
+        for tag, v in plan.items():
+            print(f"  {tag:14} " + ", ".join(f"{k} {x.get('to_send', 0)} items / {x.get('calls', 0)} calls" for k, x in v.items()))
+        if not args.go:
+            print("Nothing sent. Add --go to send.")
+        elif _confirm("Send these samples to the judges listed in [robustness]?", args.yes):
+            robust.run(ws, cfg, go=True, max_calls=args.max_calls)
+            analyze.analyze(ws, cfg)
+            robust.analyse(ws, cfg)
+            report.build(ws, cfg)
+            print(f"Report with a robustness section: {ws.reports / 'report.html'}")
     elif args.cmd == "validate":
         if args.score:
             print(json.dumps(validate.score(ws), indent=1))

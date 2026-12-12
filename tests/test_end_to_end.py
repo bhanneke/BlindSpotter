@@ -124,6 +124,21 @@ def test_everything(tmp_path: Path, rubrics_available) -> None:
     cli.main(d + ["check", "--go", "--yes"])  # nothing new: everything from the cache
     assert len(ws.ledger.read_text().splitlines()) == n
 
+    # robustness with two stand-in judges, one a replicate with its own cache keys
+    st = ws.settings_file.read_text()
+    st = st.replace('{ tag = "rerun", backend = "claude-cli", model = "haiku", seed = 7, fingerprint_suffix = "#replicate-1" }',
+                    '{ tag = "rerun", backend = "fake", seed = 7, fingerprint_suffix = "#replicate-1" }')
+    st = st.replace('{ tag = "sonnet", backend = "claude-cli", model = "sonnet" }', '{ tag = "other", backend = "fake" }')
+    st = st.replace("n_prompts = 400", "n_prompts = 60").replace("n_replies = 200", "n_replies = 40").replace("n_uptake = 200", "n_uptake = 20")
+    ws.settings_file.write_text(st)
+    cli.main(d + ["robustness"])  # plan only
+    assert not (ws.data / "robust" / "rerun").exists() or not any((ws.data / "robust" / "rerun").glob("labels_*"))
+    cli.main(d + ["robustness", "--go", "--yes"])
+    R = read_json(ws.reports / "robustness.json")
+    assert set(R) == {"roles_work", "response", "uptake"} and R["roles_work"]["all"]["n"] > 0
+    assert "Robustness of the coding" in (ws.reports / "report.md").read_text()
+    assert len(ws.ledger.read_text().splitlines()) == n  # robustness calls go to their own logs
+
 
 def test_backup_copies_and_never_deletes(tmp_path: Path) -> None:
     ws = setup(tmp_path)
