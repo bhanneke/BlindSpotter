@@ -54,7 +54,7 @@ def build(root: Path) -> Path:
     ws = Workspace(root / "ws")
     ws.make()
     s = ws.settings_file.read_text()
-    s = s.replace('claude_dir = "~/.claude"', f'claude_dir = "{home}/.claude"').replace("codex = true", "codex = false")
+    s = s.replace('claude_dir = "~/.claude"', f"claude_dir = '{home.as_posix()}/.claude'").replace("codex = true", "codex = false")
     s = s.replace('backend = "claude-cli"', 'backend = "fake"').replace("min_prompts_per_model = 100", "min_prompts_per_model = 20")
     ws.settings_file.write_text(s)
     a = ["--dir", str(ws.root)]

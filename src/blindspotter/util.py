@@ -16,6 +16,8 @@ DEFAULT_SETTINGS = """# blindspotter settings. Edit and rerun; every stage reads
 
 [sources]
 # Claude Code: live transcripts and prompt history (and the backup folder below, if you set one up).
+# Paths: use forward slashes (C:/Users/you/.claude) or single quotes ('C:\\Users\\you\\.claude');
+# backslashes inside double quotes are escape characters in this file format.
 claude_code = true
 claude_dir = "~/.claude"
 # OpenAI Codex CLI / desktop sessions.

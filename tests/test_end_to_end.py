@@ -88,7 +88,7 @@ def setup(tmp: Path) -> Workspace:
     ws = Workspace(tmp / "ws")
     ws.make()
     s = ws.settings_file.read_text()
-    s = s.replace('claude_dir = "~/.claude"', f'claude_dir = "{home}/.claude"').replace('codex_dir = "~/.codex"', f'codex_dir = "{home}/.codex"')
+    s = s.replace('claude_dir = "~/.claude"', f"claude_dir = '{home.as_posix()}/.claude'").replace('codex_dir = "~/.codex"', f"codex_dir = '{home.as_posix()}/.codex'")
     s = s.replace('backend = "claude-cli"', 'backend = "fake"').replace("bootstrap = 2000", "bootstrap = 200")
     s = s.replace("min_prompts_per_model = 100", "min_prompts_per_model = 5")
     ws.settings_file.write_text(s)

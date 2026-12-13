@@ -74,7 +74,8 @@ def status(ws: Workspace, cfg: dict[str, Any]) -> list[str]:
         n_dst = sum(1 for _ in dst.glob(pattern)) if dst.is_dir() else 0
         out.append(f"{src}: {n_src} files; backup {dst}: {n_dst} files")
     last = ws.backup / "last_run.json"
-    out.append(f"Last backup run: {json.loads(last.read_text(encoding="utf-8"))['at']}" if last.is_file() else "No backup run yet.")
+    last_at = json.loads(last.read_text(encoding="utf-8"))["at"] if last.is_file() else None
+    out.append(f"Last backup run: {last_at}" if last_at else "No backup run yet.")
     n_exp = sum(1 for f in ws.exports.rglob("*") if f.is_file()) if ws.exports.is_dir() else 0
     out.append(f"Chat exports in {ws.exports}: {n_exp} files. ChatGPT: Settings → Data controls → Export data; "
                f"claude.ai: Settings → Privacy → Export data. Put each export .zip there (monthly is enough).")
