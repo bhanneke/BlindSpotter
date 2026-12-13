@@ -286,10 +286,10 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
     if len(mr) >= 2 and has_trend(trend):
         d = direction(trend)
         head = {"rose": "It rose", "fell": "It fell", "flat": "No clear change"}[d]
-        cards.append((head, f"{pct(mr[0]['share'])} → {pct(mr[-1]['share'])}",
-                      f"from {mon(mr[0]['month'], '%B')} to {mon(mr[-1]['month'], '%B')}. Compared within the same "
-                      f"project: {100 * trend['months']['coef']:+.1f} pp {T('per month')} ({T('p')} = "
-                      f"{trend['months']['p']:.2f})."))
+        cards.append((head, f"{100 * trend['months']['coef']:+.1f} pp",
+                      f"{T('per month')} in the verdict share, compared within the same project ({T('p')} = "
+                      f"{trend['months']['p']:.2f}). Month by month: {pct(mr[0]['share'])} in "
+                      f"{mon(mr[0]['month'], '%B')}, {pct(mr[-1]['share'])} in {mon(mr[-1]['month'], '%B')}."))
     if ok(acc):
         cards.append(("Advice you took as it came", pct(acc["share"]),
                       f"of the AI's {T('recommendation')}s you {T('accepted without checking')}."
@@ -347,7 +347,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
     # -------------------------------------------------------- 1
     roles = R.get("roles", {})
     if roles:
-        sec("verdicts", "1. How often you ask the AI to decide")
+        sec("verdicts", "How often you ask the AI to decide")
         expl = {"Decision-maker": "what should I do?", "Evaluator": "is this good?", "Ghost-writer": "write it for me",
                 "Interpreter": "what does this mean?", "Editor": "improve my draft",
                 "Strategist": "what are my options?", "Deliberator": "what speaks for and against?",
@@ -366,7 +366,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
 
     # -------------------------------------------------------- 2
     if mr:
-        sec("drift", "2. Has it changed over time?")
+        sec("drift", "Has it changed over time?")
         a(f"<p>The share of your judgment requests that ask for the verdict, month by month. Shaded band: the "
           f"{T('95% interval')}; n: judgment requests that month.</p>")
         a(svg_monthly(mr))
@@ -385,7 +385,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
 
     # -------------------------------------------------------- 3
     if U:
-        sec("uptake", "3. What you do with the AI's recommendations")
+        sec("uptake", "What you do with the AI's recommendations")
         c = U.get("counts", {})
         a(f"<p>{U.get('decision_points', 0):,} AI replies were {T('recommendation')}s. The labelling model read your next "
           f"message and sorted it:</p>")
@@ -411,7 +411,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
 
     # -------------------------------------------------------- 4
     if bu:
-        sec("reversal", "4. Advice you later took back")
+        sec("reversal", "Advice you later took back")
         a(f"<p>Within {an['reversal_window_days']} days, you {T('took back', 'taken back')} "
           + "; ".join(f"{ival(bu.get(k))} of advice you {w}" for k, w in (("accept", "accepted without checking"),
                                                                        ("verify", "checked first"),
@@ -423,7 +423,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
 
     # -------------------------------------------------------- 5
     if RB:
-        sec("trust", "5. How far to trust the labels")
+        sec("trust", "How far to trust the labels")
         a(f"<p>Several labelling models coded the same random sample. If they land on the same side of your guess, the "
           f"result does not depend on which model labelled.</p>")
         for key, title in (("roles_work", "Verdict share of judgment requests, by labelling model"),
@@ -443,11 +443,11 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
               f"appendix.</p>")
 
     # -------------------------------------------------------- limits
-    sec("limits", "6. Limits")
+    sec("limits", "Limits")
     a("<ul><li><b>A model labels, not you.</b> Agreement between models is not agreement with your own reading; "
       "<code>blindspotter validate</code> measures the latter.</li>"
       f"<li><b>Missing replies.</b> For messages where only the {T('typed prompt only', 'typed prompt only')} survives, "
-      "sections 3 and 4 and the model comparison have no data. <code>blindspotter backup</code> stops that loss.</li>"
+      "the sections on recommendations and taken-back advice and the model comparison have no data. <code>blindspotter backup</code> stops that loss.</li>"
       "<li><b>The model comparison is not a test of the models.</b> If you choose models for some tasks, each model's "
       "share also reflects the tasks you gave it.</li>"
       "<li><b>Projects are folders.</b> Work started from one general folder counts as one project.</li></ul>")
