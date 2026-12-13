@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
+import socket
 import threading
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -98,18 +98,26 @@ def test_history_backup_keeps_lines_after_the_source_is_cleared(tmp_path: Path) 
 def test_coding_page_refuses_foreign_hosts_and_untokened_requests(tmp_path: Path) -> None:
     ws = Workspace(tmp_path / "ws")
     ws.make()
-    port = 18813
+    with socket.socket() as sk:  # a free port, so parallel runs never collide
+        sk.bind(("127.0.0.1", 0))
+        port = sk.getsockname()[1]
     threading.Thread(target=coder.serve, args=(ws, port), daemon=True).start()
-    time.sleep(0.5)
-    base = f"http://127.0.0.1:{port}"
 
     def status(path, headers=None, data=None):
-        req = urllib.request.Request(base + path, headers=headers or {}, data=data, method="POST" if data else "GET")
+        # http.client talks to the socket directly (urllib would apply macOS system proxy settings)
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        c.request("POST" if data else "GET", path, body=data, headers=headers or {})
+        r = c.getresponse()
+        body = r.read().decode()
+        c.close()
+        return r.status, body
+
+    for _ in range(100):  # wait until the server accepts connections
         try:
-            with urllib.request.urlopen(req, timeout=5) as r:
-                return r.status, r.read().decode()
-        except urllib.error.HTTPError as err:
-            return err.code, ""
+            status("/")
+            break
+        except OSError:
+            time.sleep(0.1)
 
     code, page = status("/")
     token = re.search(r'TOKEN="([^"]+)"', page).group(1)
