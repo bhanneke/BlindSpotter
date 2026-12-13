@@ -270,7 +270,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
     a(f"<p class='mut'>BlindSpotter report, {datetime.now().day} {datetime.now():%B %Y}. {A.get('n_prompts', 0):,} messages you typed "
       f"between {A.get('first_day')} and {A.get('last_day')} ({E(tools)}). Terms with a dotted underline explain "
       f"themselves when you point at them.</p>")
-    a("<div class='proto'><b>Experimental prototype.</b> BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.</div>")
+    a("<div class='proto'><b>Experimental prototype, version 0.1.</b> An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.</div>")
     if not V:
         a(f"<div class='warn'><b>Not checked by you yet.</b> A {T('labelling model')} labelled these messages. Run "
           f"<code>blindspotter validate</code> to label a small blind sample yourself and see how well it agrees.</div>")

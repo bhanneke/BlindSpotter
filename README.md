@@ -1,6 +1,6 @@
 # BlindSpotter
 
-> **Prototype.** BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.
+> **Experimental prototype, version 0.1.** An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.
 
 See how you use AI assistants. The tool reports:
 

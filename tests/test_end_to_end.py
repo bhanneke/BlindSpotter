@@ -120,7 +120,7 @@ def test_everything(tmp_path: Path, rubrics_available) -> None:
     html = (ws.reports / "report.html").read_text()
     assert "Your guesses against the data" in html and "<table" in html and "<svg" in html
     assert "Technical appendix" in html and "Identification and estimation" in html and "e2er" not in html.lower()
-    assert "Experimental prototype" in html and "Experimental prototype" in (ws.reports / "report.md").read_text(encoding="utf-8")
+    assert "Experimental prototype, version 0.1" in html and "Experimental prototype, version 0.1" in (ws.reports / "report.md").read_text(encoding="utf-8")
 
     n = len(ws.ledger.read_text().splitlines())
     cli.main(d + ["check", "--go", "--yes"])  # nothing new: everything from the cache
