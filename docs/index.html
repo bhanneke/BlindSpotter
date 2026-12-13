@@ -98,7 +98,16 @@ p{margin:0 0 14px}
 
 /* chart frame */
 .chart{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 16px;position:relative}
-.chart h3{font-size:20px}
+.chart h3{font-size:20px;padding-right:110px}
+.chart::after{content:"Example data";position:absolute;top:16px;right:18px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--bg2)}
+.lbl{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px 14px;align-items:center}
+.lbl .msg{margin:0}.lbl .arrow{font-size:13.5px;line-height:1.35;padding:7px 11px;border-radius:10px;border:1px dashed var(--line)}
+.lbl .arrow b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:650}
+.lbl .arrow.o{border-color:var(--oracle);color:var(--fg)}.lbl .later{font-size:14px;color:var(--mut);font-style:italic;padding:7px 11px}
+.more{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg2)}
+.more summary{cursor:pointer;font-weight:650;font-size:15px}.mlist{margin:8px 0 2px}.mlist p{font-size:14.5px;margin:8px 0;line-height:1.5}
+.more img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:10px;max-height:520px;object-fit:cover;object-position:top}
+@media(max-width:700px){.lbl{grid-template-columns:1fr}.lbl .arrow{margin:-4px 0 6px 18px}}
 .chart .cap{font-size:14px;color:var(--mut);margin:2px 0 14px;max-width:44em}
 .chart svg{display:block;width:100%;overflow:visible}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center}
@@ -256,7 +265,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
       <div class="bigcap">of the judgment requests asked the AI to decide (example output)</div>
     </div>
     <canvas id="unit" aria-label="Unit chart: 3,287 judgment requests by month, colored by who decides"></canvas>
-    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>Asked the AI to decide</span><span><i class="sw" style="background:var(--self)"></i>Asked for arguments or options</span><span class="mut">One dot per prompt</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>Asked the AI to decide</span><span><i class="sw" style="background:var(--self)"></i>Asked for arguments or options</span><span class="mut">Example data · one dot per prompt</span></div>
   </figure>
 </div></header>
 
@@ -282,16 +291,32 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
       <div class="fl-body">
         <h3>An AI model labels each conversation</h3>
         <p>A model of your choice reads each conversation and answers four fixed questions about it. Does your message ask the AI for a judgment, and if so, does it ask the AI to decide or to give you arguments and options? Does the AI's answer recommend something? What did you do with the recommendation? Did you take it back later?</p>
-        <div class="ex"><div class="ex-l">Labels for the example</div>
-          <div class="tags"><span class="tag o">Your question: asks the AI to decide whether the method is convincing</span><span class="tag">AI answer: a recommendation</span><span class="tag o">Your reply: accepted without checking</span><span class="tag">Later: not taken back</span></div></div>
+        <div class="ex"><div class="ex-l">The example conversation with its four labels</div>
+          <div class="lbl">
+            <div class="msg you"><b>You</b> Is this identification strategy convincing, or do we need a placebo test?</div>
+            <div class="arrow o"><b>Label 1 · your question</b>Asks the AI to decide (Evaluator: "is this good?")</div>
+            <div class="msg ai"><b>AI</b> It is convincing as it stands. I would skip the placebo test and start writing.</div>
+            <div class="arrow"><b>Label 2 · the AI's answer</b>A recommendation</div>
+            <div class="msg you"><b>You</b> ok, go ahead and draft the results section</div>
+            <div class="arrow o"><b>Label 3 · your reply</b>Accepted without checking</div>
+            <div class="later">Your messages in the same project over the next 14 days</div>
+            <div class="arrow"><b>Label 4 · later</b>None takes the advice back: not taken back</div>
+          </div></div>
         <p class="fl-note">This is the only step that sends anything. Your messages go to the model you chose, by default Claude through your own Claude Code login. BlindSpotter first shows how many requests it will make and asks before sending. It stores every answer, so no message is labelled twice.</p>
       </div>
     </li>
     <li class="anim">
-      <div class="fl-step"><span>3</span>Count</div>
+      <div class="fl-step"><span>3</span>Measure &amp; estimate</div>
       <div class="fl-body">
-        <h3>Turn labels into numbers</h3>
-        <p>From the labels, BlindSpotter computes shares. For example: of all your judgment requests, how many asked the AI to decide? Of all recommendations, how many did you accept without checking? Each share comes with a 95% interval, the range in which the true value most likely lies. BlindSpotter also tracks each share month by month.</p>
+        <h3>Turn labels into shares and trends</h3>
+        <p>From the labels, BlindSpotter computes shares. For example: of all your judgment requests, how many asked the AI to decide? Of all recommendations, how many did you accept without checking? Each share comes with a 95% interval, the range in which the true value most likely lies. Regressions then estimate whether each share changes over the months.</p>
+        <details class="more"><summary>Which estimates run</summary><div class="mlist">
+          <p><b>Shares</b> with 95% intervals from resampling whole conversations (2,000 draws), overall and per month.</p>
+          <p><b>Trend per month</b>: a linear regression of each 0/1 outcome on time, with one fixed effect per project, so that a switch to another project does not count as a change in habits. Standard errors are clustered by conversation.</p>
+          <p><b>Trend within the same model</b>: the same regression with one fixed effect per answering model. It separates your own change from switches to newer models.</p>
+          <p><b>Logit check</b>: the trend once more with a logit model, to see that the result does not depend on the linear form.</p>
+          <p><b>Labelling check</b> (optional, <code>blindspotter robustness</code>): other models label a random sample; agreement as Cohen's and Fleiss' kappa.</p>
+          <p>Full output of every regression: <a href="#regressions">regression details</a>.</p></div></details>
         <p class="fl-note">Runs on your computer.</p>
       </div>
     </li>
@@ -300,6 +325,9 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
       <div class="fl-body">
         <h3>Compare the numbers with your own guesses</h3>
         <p>Before it shows any number, BlindSpotter asks you four questions about your habits, such as "How often do you accept the AI's advice without checking?" The report puts each guess next to the measured value and shows the charts below for your own history. Run it again next month and it shows what changed.</p>
+        <details class="more"><summary>What the report looks like</summary>
+          <p style="font-size:14.5px;margin:8px 0 0">One web page: your guesses next to the measured values, the kinds of help you ask for, the monthly charts, the trends within and across models, what you did with recommendations, and every regression table. Below: the top of a report for example data (invented conversations).</p>
+          <img src="assets/example-report.png" alt="Top of a BlindSpotter report for example data: headline numbers, predictions table, kinds of help, monthly chart" loading="lazy"></details>
         <p class="fl-note">Runs on your computer. The report is a single web page that opens in your browser.</p>
       </div>
     </li>
