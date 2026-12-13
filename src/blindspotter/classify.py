@@ -35,7 +35,7 @@ CORRECTION = re.compile(
 
 
 def decision_points(prompts: pd.DataFrame, response: pd.DataFrame, min_degree: int) -> pd.DataFrame:
-    if response.empty:
+    if response.empty or "aleatoric_degree" not in response or "coded" not in response:
         return prompts.iloc[0:0]
     r = response[(response["coded"]) & (response["aleatoric_degree"] >= min_degree)][["prompt_id"]]
     d = prompts.merge(r, on="prompt_id")
@@ -47,7 +47,7 @@ def decision_points(prompts: pd.DataFrame, response: pd.DataFrame, min_degree: i
 
 
 def reversal_items(prompts: pd.DataFrame, uptake: pd.DataFrame, a: dict[str, Any]) -> list[dict[str, Any]]:
-    if uptake.empty:
+    if uptake.empty or "uptake" not in uptake or "coded" not in uptake:
         return []
     went = uptake[(uptake["coded"]) & uptake["uptake"].isin(["accept", "verify", "modify"])][["prompt_id"]]
     dp = prompts.merge(went, on="prompt_id")
@@ -109,9 +109,11 @@ class Run:
             body = j.render(it, mx, cx)
             rows.append((it, body, sha(fp + "\n" + body)))
         random.Random(int(jc["seed"])).shuffle(rows)
-        if self.limit is not None:
-            rows = rows[: self.limit]
+        # --limit caps what is SENT; the labels file below still covers every item with a stored answer,
+        # so a pilot after a full run does not shrink the report to the pilot sample.
         todo = [r for r in rows if r[2] not in cache]
+        if self.limit is not None:
+            todo = todo[: self.limit]
         size = int(jc["batch"])
         if not self.go:
             calls = -(-len(todo) // size) if todo else 0
@@ -136,7 +138,10 @@ class Run:
             with self.lock:
                 for iid, (it, _, key) in ids.items():
                     v = got.get(iid)
-                    chk = j.check(v, it) if j.per_item_check_needs_row else j.check(v)
+                    try:  # one malformed answer marks one item uncoded, never the whole run
+                        chk = j.check(v, it) if j.per_item_check_needs_row else j.check(v)
+                    except (TypeError, ValueError, KeyError, AttributeError):
+                        chk = None
                     if chk is not None:
                         cache[key] = chk
                         ok += 1
@@ -144,7 +149,9 @@ class Run:
                     f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge": name, "backend": jc["backend"],
                                         "model": self.model, "items": len(batch), "ok": ok,
                                         "seconds": round(time.time() - t0, 1), "error": err, **meta}) + "\n")
-                cache_path.write_text(json.dumps(cache, sort_keys=True), encoding="utf-8")
+                tmp = cache_path.with_suffix(".json.tmp")  # atomic: a crash mid-write never corrupts the cache
+                tmp.write_text(json.dumps(cache, sort_keys=True), encoding="utf-8")
+                tmp.replace(cache_path)
 
         # Last pass one item at a time: a model may refuse a whole batch because of one item (safety filter).
         for bs in (size, RETRY_BATCH, 1):
@@ -156,6 +163,8 @@ class Run:
         out = []
         for it, _, key in rows:
             v = cache.get(key)
+            if v is None and self.limit is not None:
+                continue
             rec = {"prompt_id": it["prompt_id"], "coded": v is not None}
             if v:
                 rec.update({k: (json.dumps(x) if isinstance(x, list) else x) for k, x in v.items()})
@@ -163,13 +172,14 @@ class Run:
                 rec["next_prompt_id"] = it["next_prompt_id"]
                 rec["next_suggestion_accepted"] = it["next_suggestion_accepted"]
             out.append(rec)
-        if name == "reversal" and self.limit is None:
+        if name == "reversal":
             sent = {r[0]["prompt_id"] for r in rows}
             for it in items:
                 if not it["candidates"] and it["prompt_id"] not in sent:
                     out.append({"prompt_id": it["prompt_id"], "coded": True, "reversed": False, "reversed_by": "[]",
                                 "evidence": "", "no_candidates": True})
-        df = pd.DataFrame(out)
+        df = pd.DataFrame(out, columns=sorted({k for r in out for k in r} | {"prompt_id", "coded"}))
+        df["coded"] = df["coded"].fillna(False).astype(bool)
         df["judge"], df["model"], df["fingerprint"] = name, self.model, fp
         write_table(df, self.ws.data / f"labels_{name}.jsonl")
         return df

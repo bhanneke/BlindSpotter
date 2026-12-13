@@ -48,6 +48,19 @@ def run(ws: Workspace, cfg: dict[str, Any]) -> dict[str, int]:
             if not f.is_file():
                 continue
             t = dst / f.relative_to(src)
+            if f.name == "history.jsonl" and t.is_file():
+                # the source may be cleared or rewritten: keep every line ever seen, add the new ones in order
+                old = t.read_text(encoding="utf-8", errors="replace").splitlines()
+                seen = set(old)
+                new = [ln for ln in f.read_text(encoding="utf-8", errors="replace").splitlines() if ln and ln not in seen]
+                if new:
+                    tmp = t.with_suffix(t.suffix + ".part")
+                    tmp.write_text("\n".join(old + new) + "\n", encoding="utf-8")
+                    tmp.replace(t)
+                    copied += 1
+                else:
+                    kept += 1
+                continue
             if t.is_file() and t.stat().st_size >= f.stat().st_size:
                 kept += 1
                 continue

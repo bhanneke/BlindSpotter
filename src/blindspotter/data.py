@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -65,8 +65,9 @@ def collect(ws: Workspace, cfg: dict[str, Any]) -> tuple[pd.DataFrame, dict[str,
 
     w = cfg.get("window", {})
     tzname = w.get("timezone") or "local"
-    tz = None if tzname == "local" else ZoneInfo(tzname)
-    df["ts_local"] = df["ts"].map(lambda t: t.astimezone(tz))
+    # pandas Timestamp.astimezone(None) gives naive UTC, so resolve the local zone explicitly
+    tz = datetime.now().astimezone().tzinfo if tzname == "local" else ZoneInfo(tzname)
+    df["ts_local"] = df["ts"].map(lambda t: pd.Timestamp(t).tz_convert(tz).to_pydatetime())
     df["day"] = df["ts_local"].map(lambda t: t.date())
     n0 = len(df)
     if w.get("start"):

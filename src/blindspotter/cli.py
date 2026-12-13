@@ -35,6 +35,8 @@ def _confirm(msg: str, yes: bool) -> bool:
 
 
 def _plan_text(plan: dict) -> str:
+    if "error" in plan:
+        return "  " + plan["error"]
     lines, calls, tin, tout = [], 0, 0, 0
     for k, v in plan.items():
         if k.startswith("_"):
@@ -54,6 +56,8 @@ def _plan_text(plan: dict) -> str:
 def _classify(ws, cfg, args) -> dict:
     plan = classify.run(ws, cfg, go=False, limit=args.limit)
     print("Classification plan:\n" + _plan_text(plan))
+    if "error" in plan:
+        return plan
     if not args.go:
         print("\nNothing sent. Add --go to send." )
         return plan

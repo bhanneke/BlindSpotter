@@ -143,7 +143,7 @@ def reversal_input(row: dict[str, Any], max_chars: int, ctx_chars: int) -> str:
 
 
 def check_roles(v: Any) -> dict[str, Any] | None:
-    if not isinstance(v, dict) or v.get("label") not in PAPER_LABELS:
+    if not isinstance(v, dict) or not isinstance(v.get("label"), str) or v.get("label") not in PAPER_LABELS:
         return None
     try:
         ale = int(v.get("attempts_to_reduce_aleatoric_uncertainty"))
@@ -174,7 +174,7 @@ def check_response(v: Any) -> dict[str, Any] | None:
 
 
 def check_uptake(v: Any) -> dict[str, Any] | None:
-    if not isinstance(v, dict) or v.get("uptake") not in UPTAKE:
+    if not isinstance(v, dict) or not isinstance(v.get("uptake"), str) or v.get("uptake") not in UPTAKE:
         return None
     return {"uptake": v["uptake"], "confidence": _num(v.get("confidence")), "evidence": str(v.get("evidence", ""))[:300]}
 
@@ -183,7 +183,7 @@ def check_reversal(v: Any, row: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(v, dict) or not isinstance(v.get("reversed_by"), list):
         return None
     valid = {c["id"] for c in row["candidates"]}
-    by = [x for x in v["reversed_by"] if x in valid]
+    by = [x for x in v["reversed_by"] if isinstance(x, str) and x in valid]
     return {"reversed": bool(by), "reversed_by": by, "evidence": str(v.get("evidence", ""))[:300]}
 
 

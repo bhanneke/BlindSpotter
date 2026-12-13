@@ -80,14 +80,20 @@ def run(ws: Workspace, cfg: dict[str, Any], go: bool, max_calls: int | None = No
              "response": prompts[prompts["prompt_id"].isin(ids["response"])].to_dict("records"),
              "uptake": dp[dp["prompt_id"].isin(ids["uptake"])].to_dict("records")}
     plan: dict[str, Any] = {}
+    main = (cfg["judge"].get("backend"), cfg["judge"].get("model") or "", cfg["judge"].get("fingerprint_suffix", ""))
     for spec in settings(cfg)["judges"]:
         c = copy.deepcopy(cfg)
         c["judge"].update({k: v for k, v in spec.items() if k != "tag"})
+        same = (c["judge"].get("backend"), c["judge"].get("model") or "", c["judge"].get("fingerprint_suffix", ""))
+        if same == main:
+            # same model and cache key as the main run: it would only return the main run's own answers
+            plan[spec["tag"]] = {"skipped": "same model as the main run; give it a fingerprint_suffix to rerun it"}
+            continue
         r = classify.Run(_TagWS(ws, spec["tag"]), c, go, max_calls=max_calls)
         plan[spec["tag"]] = {}
         for name, its in items.items():
             res = r.judge(name, its)
-            plan[spec["tag"]][name] = res if isinstance(res, dict) else {"items": int(len(res)), "coded": int(res["coded"].sum())}
+            plan[spec["tag"]][name] = res if isinstance(res, dict) else {"items": int(len(res)), "coded": int(res["coded"].sum()) if len(res) else 0}
     return plan
 
 

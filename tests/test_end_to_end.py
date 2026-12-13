@@ -126,7 +126,7 @@ def test_everything(tmp_path: Path, rubrics_available) -> None:
 
     # robustness with two stand-in judges, one a replicate with its own cache keys
     st = ws.settings_file.read_text()
-    st = st.replace('{ tag = "rerun", backend = "claude-cli", model = "haiku", seed = 7, fingerprint_suffix = "#replicate-1" }',
+    st = st.replace('{ tag = "rerun", seed = 7, fingerprint_suffix = "#replicate-1" }   # the main model again, other batches',
                     '{ tag = "rerun", backend = "fake", seed = 7, fingerprint_suffix = "#replicate-1" }')
     st = st.replace('{ tag = "sonnet", backend = "claude-cli", model = "sonnet" }', '{ tag = "other", backend = "fake" }')
     st = st.replace("n_prompts = 400", "n_prompts = 60").replace("n_replies = 200", "n_replies = 40").replace("n_uptake = 200", "n_uptake = 20")

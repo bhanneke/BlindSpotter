@@ -64,18 +64,19 @@ recent_days = 30
 # `blindspotter robustness --go` recodes random samples with other judges and reports how far they agree with the
 # main run (Cohen's kappa per pair, Fleiss' kappa for all) and what each judge's headline numbers would be.
 # A rerun of the main model with another batch seed and its own cache key tests whether the judge agrees with itself.
+# A judge identical to the main run (same backend, model and suffix) is skipped: it would only echo cached answers.
 seed = 2026
 n_prompts = 400
 n_replies = 200
 n_uptake = 200
 judges = [
-  { tag = "rerun", backend = "claude-cli", model = "haiku", seed = 7, fingerprint_suffix = "#replicate-1" },
+  { tag = "rerun", seed = 7, fingerprint_suffix = "#replicate-1" },   # the main model again, other batches
   { tag = "sonnet", backend = "claude-cli", model = "sonnet" },
 ]
 """
 
 DEFAULT_ROBUSTNESS = {"seed": 2026, "n_prompts": 400, "n_replies": 200, "n_uptake": 200, "judges": [
-    {"tag": "rerun", "backend": "claude-cli", "model": "haiku", "seed": 7, "fingerprint_suffix": "#replicate-1"},
+    {"tag": "rerun", "seed": 7, "fingerprint_suffix": "#replicate-1"},
     {"tag": "sonnet", "backend": "claude-cli", "model": "sonnet"}]}
 
 

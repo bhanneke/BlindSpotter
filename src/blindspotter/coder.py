@@ -4,7 +4,9 @@ shows the judge's labels."""
 
 from __future__ import annotations
 
+import hmac
 import json
+import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -67,15 +69,15 @@ textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--fg)
 <span class="prog" id="prog"></span></header>
 <main><section id="left"></section><aside id="right"></aside></main>
 <script>
-const ROLES=__ROLES__, UPTAKE=__UPTAKE__;
+const ROLES=__ROLES__, UPTAKE=__UPTAKE__, TOKEN=__TOKEN__;
 let data={}, tab='roles', idx={roles:0,uptake:0};
 const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-async function load(){data=await (await fetch('/items')).json();
+async function load(){data=await (await fetch('/items',{headers:{'X-BlindSpotter-Token':TOKEN}})).json();
   for(const t of ['roles','uptake']){const i=(data[t]||[]).findIndex(r=>!(t=='roles'?r.your_role:r.your_uptake));idx[t]=i<0?0:i}
   render()}
 async function save(field,value){const r=data[tab][idx[tab]];r[field]=value;
   document.getElementById('saved').textContent='saving…';
-  const res=await fetch('/answer',{method:'POST',body:JSON.stringify({file:tab,prompt_id:r.prompt_id,field,value})});
+  const res=await fetch('/answer',{method:'POST',headers:{'Content-Type':'application/json','X-BlindSpotter-Token':TOKEN},body:JSON.stringify({file:tab,prompt_id:r.prompt_id,field,value})});
   document.getElementById('saved').textContent=res.ok?'saved':'NOT saved – is the server running?';render(false)}
 function render(full=true){
   document.getElementById('t-roles').className=tab=='roles'?'on':'';document.getElementById('t-uptake').className=tab=='uptake'?'on':'';
@@ -143,7 +145,13 @@ def write_answer(paths: Workspace, tab: str, prompt_id: str, field: str, value: 
 
 
 def serve(paths: Workspace, port: int = PORT) -> None:
-    page = PAGE.replace("__ROLES__", json.dumps(ROLES)).replace("__UPTAKE__", json.dumps(UPTAKE)).encode()
+    # Only this machine's own page may read prompts or write answers: the Host header must be this server
+    # (stops DNS rebinding) and data requests must carry a per-run token in a custom header (stops cross-site
+    # requests, which cannot set custom headers without a CORS preflight this server never answers).
+    token = secrets.token_urlsafe(24)
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    page = (PAGE.replace("__ROLES__", json.dumps(ROLES)).replace("__UPTAKE__", json.dumps(UPTAKE))
+            .replace("__TOKEN__", json.dumps(token)).encode())
 
     class H(BaseHTTPRequestHandler):
         def _send(self, code: int, body: bytes, ctype: str) -> None:
@@ -153,7 +161,14 @@ def serve(paths: Workspace, port: int = PORT) -> None:
             self.end_headers()
             self.wfile.write(body)
 
+        def _allowed(self, data: bool) -> bool:
+            if self.headers.get("Host", "") not in hosts:
+                return False
+            return not data or hmac.compare_digest(self.headers.get("X-BlindSpotter-Token", ""), token)
+
         def do_GET(self) -> None:  # noqa: N802
+            if not self._allowed(self.path != "/"):
+                return self._send(403, b"", "text/plain")
             if self.path == "/":
                 self._send(200, page, "text/html; charset=utf-8")
             elif self.path == "/items":
@@ -164,6 +179,8 @@ def serve(paths: Workspace, port: int = PORT) -> None:
         def do_POST(self) -> None:  # noqa: N802
             if self.path != "/answer":
                 return self._send(404, b"", "text/plain")
+            if not self._allowed(True) or not self.headers.get("Content-Type", "").startswith("application/json"):
+                return self._send(403, b"", "text/plain")
             try:
                 a = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
                 ok = a.get("file") in FILES and write_answer(paths, a["file"], str(a["prompt_id"]), str(a["field"]), str(a["value"]))
