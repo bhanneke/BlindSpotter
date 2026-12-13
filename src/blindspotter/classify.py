@@ -146,7 +146,8 @@ class Run:
                                         "seconds": round(time.time() - t0, 1), "error": err, **meta}) + "\n")
                 cache_path.write_text(json.dumps(cache, sort_keys=True), encoding="utf-8")
 
-        for bs in (size, RETRY_BATCH):
+        # Last pass one item at a time: a model may refuse a whole batch because of one item (safety filter).
+        for bs in (size, RETRY_BATCH, 1):
             pending = [r for r in todo if r[2] not in cache]
             batches = [pending[i:i + bs] for i in range(0, len(pending), bs)]
             with ThreadPoolExecutor(max_workers=int(jc.get("workers", 2))) as ex:

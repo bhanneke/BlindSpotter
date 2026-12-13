@@ -90,7 +90,25 @@ def fe(d: pd.DataFrame) -> str:
     return " + ".join(terms) if terms else "1"
 
 
+def _table(m, d: pd.DataFrame, rhs: str) -> dict[str, Any]:
+    """Coefficient table without the project fixed effects (one per project; counted, not listed)."""
+    ci = m.conf_int()
+    rows = []
+    for term in m.params.index:
+        if term.startswith("C(project)"):
+            continue
+        label = term.replace("C(model)[T.", "model: ").replace("C(tool)[T.", "tool: ").rstrip("]")
+        rows.append({"term": label, "coef": float(m.params[term]), "se": float(m.bse[term]),
+                     "lo": float(ci.loc[term][0]), "hi": float(ci.loc[term][1]), "p": float(m.pvalues[term])})
+    base = {}
+    for col in ("model", "tool"):
+        if f"C({col})" in rhs:
+            base[col] = sorted(d[col].dropna().unique())[0]
+    return {"rows": rows, "project_fe": int(d["project"].nunique() - 1) if "C(project)" in rhs else 0, "baseline": base}
+
+
 def lpm(d: pd.DataFrame, y: str, rhs: str) -> dict[str, Any]:
+    """Linear probability model, standard errors clustered by session."""
     d = d.dropna(subset=[y]).copy()
     d[y] = d[y].astype(float)
     if len(d) < 30 or d[y].nunique() < 2 or d["months"].nunique() < 2:
@@ -100,18 +118,24 @@ def lpm(d: pd.DataFrame, y: str, rhs: str) -> dict[str, Any]:
     except Exception as e:  # noqa: BLE001
         return {"n": int(len(d)), "error": str(e)[:200]}
     ci = m.conf_int().loc["months"]
-    return {"n": int(m.nobs), "sessions": int(d["session"].nunique()),
+    return {"n": int(m.nobs), "sessions": int(d["session"].nunique()), "r2": float(m.rsquared), "formula": f"{y} ~ {rhs}",
+            "estimator": "OLS (linear probability model), SE clustered by session", "table": _table(m, d, rhs),
             "months": {"coef": float(m.params["months"]), "se": float(m.bse["months"]), "p": float(m.pvalues["months"]),
                        "lo": float(ci[0]), "hi": float(ci[1])}}
 
 
 def logit(d: pd.DataFrame, y: str, rhs: str) -> dict[str, Any]:
+    """Logit with the same terms, standard errors clustered by session."""
     d = d.dropna(subset=[y]).copy()
     d[y] = d[y].astype(float)
     try:
         m = smf.glm(f"{y} ~ {rhs}", data=d, family=sm.families.Binomial()).fit(
             cov_type="cluster", cov_kwds={"groups": pd.factorize(d["session"])[0]})
-        return {"n": int(m.nobs), "months": {"coef": float(m.params["months"]), "p": float(m.pvalues["months"])}}
+        ci = m.conf_int().loc["months"]
+        return {"n": int(m.nobs), "sessions": int(d["session"].nunique()), "formula": f"{y} ~ {rhs}",
+                "estimator": "Logit, SE clustered by session (coefficients in log-odds)", "table": _table(m, d, rhs),
+                "months": {"coef": float(m.params["months"]), "se": float(m.bse["months"]), "p": float(m.pvalues["months"]),
+                           "lo": float(ci[0]), "hi": float(ci[1])}}
     except Exception as e:  # noqa: BLE001
         return {"n": int(len(d)), "error": str(e)[:200]}
 
@@ -168,6 +192,7 @@ def analyze(ws: Workspace, cfg: dict[str, Any]) -> dict[str, Any]:
         U: dict[str, Any] = {"decision_points": int(len(dp)), "counts": {k: int(v) for k, v in dp["uptake"].value_counts().items()},
                              "unchecked_acceptance": share_ci(resp, "acc", B, seed),
                              "drift_lpm": lpm(resp.assign(y=resp["acc"]), "y", f"months + {fe(resp)}"),
+                             "with_model_fe": (lambda k: lpm(k, "y", f"months + {fe(k)} + C(model)") if k["model"].nunique() > 1 else {"error": "only one model"})(resp[resp["model"].notna()].assign(y=lambda x: x["acc"])),
                              "monthly_acceptance": monthly(resp, "acc", B, seed),
                              "recent_vs_before": diff_ci(resp[resp["recent"]], resp[~resp["recent"]], "acc", B, seed)}
         if "role" in resp:

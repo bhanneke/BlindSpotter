@@ -193,6 +193,33 @@ def build(ws: Workspace, cfg: dict[str, Any]) -> str:
                 a(f"\nAll {len(al['coders'])} coders on {al['n']} common items: Fleiss' kappa {kf(al['fleiss'])} "
                   f"({kf(al['fleiss_binary'])} on the yes/no split); all agree on {pct(al['unanimous'])}.")
             a("\n" + head.capitalize() + " by judge, same sample: " + "; ".join(f"{k} {ci(s)}" for k, s in r["headline"].items()) + ".\n")
+    a("## Regression details\n")
+    a("The regressions behind every trend above. The outcome is 1 or 0 per prompt or reply; `months` counts months "
+      "since your first prompt, so its coefficient is the change per month (×100 = percentage points in the linear "
+      "models). Project fixed effects compare like with like and are counted, not listed. Standard errors are "
+      "clustered by session. Model and tool coefficients are relative to the baseline named under the table.\n")
+    REGS = [("Share that asked the AI to decide: trend", R.get("drift", {}).get("requests_lpm")),
+            ("Same, logit check", R.get("drift", {}).get("requests_logit")),
+            ("Share of all prompts that asked the AI to decide: trend", R.get("drift", {}).get("all_lpm")),
+            ("Share that asked the AI to decide, known answering model: without model effects", mt.get("without_model_fe")),
+            ("Same, with model effects (trend within the same model)", mt.get("with_model_fe")),
+            ("Accepted without checking: trend", U.get("drift_lpm")),
+            ("Accepted without checking: with model effects", U.get("with_model_fe")),
+            ("Taken back later, after accepting: trend", RV.get("accepted_drift_lpm"))]
+    for i, (title, m) in enumerate(REGS, start=1):
+        a(f"**R{i}. {title}**\n")
+        if not m or "table" not in m:
+            a("Not estimated" + (f" ({m['error']})" if m and m.get("error") else "") + ".\n")
+            continue
+        tb = m["table"]
+        a(f"`{m['formula']}` · {m['estimator']} · n = {m['n']:,} · sessions = {m.get('sessions', '–')} · "
+          f"project fixed effects = {tb['project_fe']}" + (f" · R² = {m['r2']:.3f}" if "r2" in m else "") + "\n")
+        a("| Term | Coefficient | SE | 95% interval | p |\n|---|---|---|---|---|")
+        for r in tb["rows"]:
+            a(f"| {r['term']} | {r['coef']:+.4f} | {r['se']:.4f} | [{r['lo']:+.4f}, {r['hi']:+.4f}] | {r['p']:.3f} |")
+        if tb.get("baseline"):
+            a("\nBaseline: " + ", ".join(f"{k} = {v}" for k, v in tb["baseline"].items()) + ".")
+        a("")
     a("## Coverage and limits\n")
     cov = A.get("coverage", {})
     a("Prompts by month (with the AI's reply in brackets; uptake, reversal and the model test need the reply): "

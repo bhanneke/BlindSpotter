@@ -42,7 +42,7 @@ class ClaudeCLI:
         r = subprocess.run(cmd, input=message, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=self.timeout, cwd=self.cwd)
         if r.returncode != 0:
-            raise RuntimeError(f"claude -p failed ({r.returncode}): {r.stderr.strip()[:300]}")
+            raise RuntimeError(f"claude -p failed ({r.returncode}): {(r.stderr.strip() or r.stdout.strip())[:300]}")
         out = json.loads(r.stdout)
         u = out.get("usage") or {}
         return out.get("result", ""), {"cost_usd": out.get("total_cost_usd"), "input_tokens": u.get("input_tokens"),
