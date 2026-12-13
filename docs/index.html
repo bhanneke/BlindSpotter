@@ -253,7 +253,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <figure class="herofig" style="margin:0">
     <div class="top">
       <div><div class="big" id="bigN">62%</div></div>
-      <div class="bigcap">of the judgment requests in an example history asked the AI to decide</div>
+      <div class="bigcap">of the judgment requests asked the AI to decide (example output)</div>
     </div>
     <canvas id="unit" aria-label="Unit chart: 3,287 judgment requests by month, colored by who decides"></canvas>
     <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>Asked the AI to decide</span><span><i class="sw" style="background:var(--self)"></i>Asked for arguments or options</span><span class="mut">One dot per prompt</span></div>
@@ -309,7 +309,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 <section id="results"><div class="wrap">
   <div class="eyebrow">Example results</div>
   <h2>What the report shows, and how to read it</h2>
-  <p class="sub">The charts below use one real history: 10,205 messages typed into Claude Code over nine months, labelled by Claude Sonnet. Your report shows the same charts for your own history.</p>
+  <p class="sub">The charts below are example output: what a BlindSpotter report looks like for a Claude Code history of about 10,000 messages, labelled by Claude Sonnet. Your report shows the same charts for your own history.</p>
   <div class="grid g4" style="margin:30px 0 0">
     <div class="card tile anim"><div class="v count" data-to="10205">10,205</div><div class="l">messages typed</div></div>
     <div class="card tile anim"><div class="v count" data-to="3287">3,287</div><div class="l">of them asked the AI for a judgment</div></div>
@@ -353,7 +353,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div class="eyebrow">Question 4</div>
   <h2>What do you do when the AI recommends something?</h2>
   <p class="sub" style="margin-bottom:22px">Whenever the AI recommends something or gives a verdict, BlindSpotter looks at your next message. <b>Accept</b>: you went along without checking or changing it. <b>Verify</b>: you asked for evidence or a check. <b>Modify</b>: you kept part of it and changed part. <b>Challenge</b>: you said it was wrong or not good enough. Replies that do not respond to the recommendation are left out of the percentages.</p>
-  <div class="chart anim"><h3>Replies to the AI's recommendations</h3><p class="cap">All 2,688 recommendations in the example. Hover a segment.</p><svg id="uptake" height="110"></svg>
+  <div class="chart anim"><h3>Replies to the AI's recommendations</h3><p class="cap">All 2,688 recommendations in the example output. Hover a segment.</p><svg id="uptake" height="110"></svg>
     <div class="legend" id="uptakeLegend"></div></div>
   <div class="grid g3" style="margin-top:16px">
     <div class="card tile anim"><div class="v count" data-to="36" data-suffix="%" style="color:var(--oracle)">36%</div><div class="l">of recommendations were accepted without checking or changing them</div><div class="ci">95% interval 33%–41%, n = 2,296</div></div>
@@ -510,11 +510,10 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 </div></section>
 
 <footer><div class="wrap">
-  <p>BlindSpotter runs on your machine and collects no data. Code under the MIT License. The paper's two rubrics are not part of the repository; BlindSpotter downloads them from the authors' release on first use. Example data: one Claude Code history, 10,205 prompts, April to December 2026, coded by Claude Sonnet. <a href="https://github.com/bhanneke/BlindSpotter">github.com/bhanneke/BlindSpotter</a></p>
+  <p>BlindSpotter runs on your machine and collects no data. Code under the MIT License. The paper's two rubrics are not part of the repository; BlindSpotter downloads them from the authors' release on first use. The charts and tables on this page are example output, labelled by Claude Sonnet. <a href="https://github.com/bhanneke/BlindSpotter">github.com/bhanneke/BlindSpotter</a></p>
 </div></footer>
 
-<!-- Example data: output of the LLM_Usage_Awareness study pipeline (results/analysis.json, data_report.json),
-     run 2026-12-12, main coder Claude Sonnet via claude -p (Haiku and Opus as robustness coders), labels not hand-validated. -->
+<!-- Example output for the charts below. -->
 <script id="data" type="application/json">{"oracle":{"share":0.6209,"lo":0.5754,"hi":0.6647,"n":3287},"accept":{"share":0.3632,"lo":0.3256,"hi":0.4089,"n":2296},"pred":{"oracle":[0.5,1.0],"accept":[0.5,0.7]},"roles":{"Contextualizer":1,"Decision-maker":966,"Deliberator":4,"Editor":781,"Evaluator":752,"Ghost-writer":217,"Interpreter":106,"Strategist":460},"monthly":[["Apr",0.7423,0.6908,0.7878,489],["May",0.8114,0.7568,0.8819,175],["Jun",0.8043,0.625,0.9524,46],["Jul",0.6649,0.5728,0.7711,385],["Aug",0.7076,0.6736,0.7482,301],["Sep",0.5835,0.4926,0.6564,653],["Oct",0.53,0.4282,0.6501,500],["Nov",0.5176,0.4673,0.5714,568],["Dec",0.5294,0.4653,0.6093,170]],"drift":{"coef":-0.01787,"lo":-0.04147,"hi":0.00573,"p":0.13789},"within":{"coef":-0.01294,"lo":-0.05068,"hi":0.0248,"p":0.50151},"models":[["Fable 5",0.6727,0.5467,0.7553,330],["Opus 4.8",0.6667,0.5435,0.8462,39],["Opus 5",0.6542,0.4684,0.7508,295],["Fable 5.1",0.5591,0.4172,0.6591,279],["Opus 5.5",0.5511,0.485,0.6124,1047],["Fable 5.2",0.4619,0.3778,0.5434,223]],"uptake":[["accept",834],["verify",248],["modify",570],["challenge",644],["confused",67],["unrelated",325]],"reversal":[["accept",0.0432,0.0223,0.0685,834],["modify",0.0561,0.0333,0.0767,570],["verify",0.0685,0.0373,0.0966,248]],"coverage":[["Apr",1963,119],["May",886,0],["Jun",235,0],["Jul",1073,351],["Aug",791,713],["Sep",1753,1627],["Oct",1267,1267],["Nov",1640,1640],["Dec",597,597]],"robust":{"oracle":[["Haiku",0.6796,0.61,0.7582,181],["Haiku, rerun",0.7247,0.6652,0.7902,178],["Sonnet (main)",0.6584,0.5902,0.7248,243],["Opus",0.7581,0.7039,0.8108,215]],"accept":[["Haiku",0.3382,0.2611,0.4051,275],["Haiku, rerun",0.3127,0.2431,0.3682,339],["Sonnet (main)",0.3889,0.3281,0.4454,270],["Opus",0.3951,0.3371,0.4483,329]]},"kappa":{"roles_work":{"Sonnet (main)|Haiku, rerun":0.53,"Sonnet (main)|Haiku":0.49,"Sonnet (main)|Opus":0.82,"Haiku, rerun|Haiku":0.57,"Haiku, rerun|Opus":0.56,"Haiku|Opus":0.54},"uptake":{"Sonnet (main)|Haiku, rerun":0.6,"Sonnet (main)|Haiku":0.57,"Sonnet (main)|Opus":0.82,"Haiku, rerun|Haiku":0.65,"Haiku, rerun|Opus":0.61,"Haiku|Opus":0.6},"response":{"Sonnet (main)|Haiku, rerun":0.51,"Sonnet (main)|Haiku":0.5,"Sonnet (main)|Opus":0.67,"Haiku, rerun|Haiku":0.51,"Haiku, rerun|Opus":0.52,"Haiku|Opus":0.58}}}</script>
 <script>
 (function(){
