@@ -174,7 +174,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 
 <nav><div class="wrap">
   <a class="brand" href="#"><i></i>BlindSpotter</a>
-  <a href="#case">Case study</a><a href="#how">How it works</a><a href="#history">Long history</a><a href="#start">Get started</a><a href="#method">Method</a>
+  <a href="#case">Case study</a><a href="#robust">Robustness</a><a href="#how">How it works</a><a href="#history">Long history</a><a href="#start">Get started</a><a href="#method">Method</a>
   <a class="gh" href="https://github.com/bhanneke/BlindSpotter">GitHub</a>
 </div></nav>
 
@@ -191,10 +191,10 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   </div>
   <figure class="herofig" style="margin:0">
     <div class="top">
-      <div><div class="big" id="bigN">69%</div></div>
+      <div><div class="big" id="bigN">62%</div></div>
       <div class="bigcap">of my judgment requests handed the call to the AI</div>
     </div>
-    <canvas id="unit" aria-label="Unit chart: 2,392 judgment requests by month, colored by who settles the call"></canvas>
+    <canvas id="unit" aria-label="Unit chart: 3,284 judgment requests by month, colored by who settles the call"></canvas>
     <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>The AI settles it</span><span><i class="sw" style="background:var(--self)"></i>I settle it</span><span class="mut">One dot per prompt, April to December 2026</span></div>
   </figure>
 </div></header>
@@ -206,11 +206,27 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <p class="note">Björn Hanneke, author of BlindSpotter</p>
   <div class="grid g4" style="margin:30px 0 22px">
     <div class="card tile"><div class="v">10,205</div><div class="l">prompts typed, April to December 2026</div></div>
-    <div class="card tile"><div class="v">2,392</div><div class="l">asked the AI to take a role in a judgment</div></div>
-    <div class="card tile"><div class="v">3,020</div><div class="l">times the AI recommended something and I answered</div></div>
+    <div class="card tile"><div class="v">3,284</div><div class="l">judgment requests: prompts that asked the AI to take part in a judgment</div></div>
+    <div class="card tile"><div class="v">2,683</div><div class="l">decision points: the AI recommended or judged something and I replied</div></div>
     <div class="card tile"><div class="v">213</div><div class="l">sessions across 56 project folders</div></div>
   </div>
-  <p class="caveat">Claude Haiku coded these prompts with the paper's rubric. I did not check its labels against my own reading, so treat every number below as a first look. Your own run can be validated with <code>blindspotter validate</code>.</p>
+  <p class="caveat">Claude Sonnet coded every prompt with the paper's rubric. I checked it against two other models, Claude Haiku and Claude Opus, on random samples (see <a href="#robust">Can I trust the coding?</a>), but not against my own hand-coding. Treat the numbers as a careful first look.</p>
+</div></section>
+
+<section class="tight" id="terms"><div class="wrap">
+  <div class="eyebrow">Before the numbers</div>
+  <h2>Terms used on this page</h2>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h3>Judgment request</h3><p>A prompt that asks the AI to take part in a judgment: to interpret something, evaluate it, decide something or write something for me. Plain task instructions ("run the tests", "fix the bug") are not judgment requests.</p></div>
+    <div class="card"><h3>Oracle share</h3><p>Of the judgment requests, the share that ask the AI to <b>settle</b> the judgment (a verdict, a decision, the one reading, the finished text) rather than give me options or considerations to judge myself. The term comes from the paper "LLMs as Oracles".</p></div>
+    <div class="card"><h3>Decision point</h3><p>A reply in which the AI recommends or judges something (a choice, a next step, a verdict), followed by my next message. My next message shows what I did with it.</p></div>
+    <div class="card"><h3>Unchecked acceptance</h3><p>Of the decision points where my reply responds to the recommendation, the share where I went along without asking for evidence, changing it or arguing against it.</p></div>
+    <div class="card"><h3>Reversal</h3><p>A later message in the same project, within 14 days, that says a recommendation I went along with was wrong or undoes it. A rough signal of decision quality: what I later undid, not what was actually wrong.</p></div>
+    <div class="card"><h3>Coder</h3><p>The AI model that labels the prompts with the paper's rubric. The main coder here is Claude Sonnet; Claude Haiku and Claude Opus coded random samples as a check.</p></div>
+    <div class="card"><h3>95% interval</h3><p>The range the true value most likely lies in, given how many prompts and sessions there are. Computed by resampling whole sessions. Wide interval: few prompts behind the number.</p></div>
+    <div class="card"><h3>Kappa</h3><p>How far two coders agree beyond what chance alone would give. 1 means they always agree, 0 means no better than guessing. Above 0.6 is usually read as substantial, above 0.8 as almost perfect.</p></div>
+    <div class="card"><h3>Trend per month</h3><p>How much the share changes per month on average, with the project held fixed, so that a move from one project to another does not count as a change in me.</p></div>
+  </div>
 </div></section>
 
 <section class="tight" id="guess"><div class="wrap">
@@ -235,7 +251,8 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div>
     <div class="eyebrow">Finding 1</div>
     <h2>I ask for verdicts, rarely for perspectives</h2>
-    <p class="sub">Each row is a pair from the paper: the same kind of help, with the AI settling it on the left and me keeping the call on the right. "Is this convincing?" came up 528 times. "What speaks for and against it?" came up 12 times.</p>
+    <p class="sub">Each row is a pair from the paper: the same kind of help, with the AI settling it on the left and me keeping the call on the right. "Is this convincing?" (Evaluator) came up 750 times. "What speaks for and against it?" (Deliberator) came up 4 times.</p>
+    <p class="note"><b>What this means:</b> when I want a judgment on my work, I ask for the verdict itself, almost never for the considerations that would let me judge it myself.</p>
     <p class="note">The paper wrote these roles for personal questions, so part of the gap on the right comes from the rubric. The direction is still clear.</p>
   </div>
   <div class="chart"><h3>Who settles it, by kind of help</h3><p class="cap">Judgment requests by role. Hover a bar for the count.</p><svg id="pairs" height="300"></svg>
@@ -246,8 +263,9 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div class="chart"><h3>Share of judgment requests the AI settled, by month</h3><p class="cap">With a 95% interval from resampling sessions. April to June come from prompt history only. Hover for details.</p><svg id="drift" height="300"></svg></div>
   <div>
     <div class="eyebrow">Finding 2</div>
-    <h2>No drift in nine months</h2>
-    <p class="sub">I predicted the share would rise "because the model got better". It did not: the trend is <b id="driftTxt">+0.2 percentage points per month</b>, with an interval that includes zero, and the same holds within each model.</p>
+    <h2>No rise in nine months</h2>
+    <p class="sub">I predicted the share would rise "because the model got better". It did not rise. The raw share fell, from about 70% in summer to about 52% in autumn, also within the months with full transcripts. Part of that is a change in which projects I worked on: with the project held fixed, the trend is <b id="driftTxt">−1.8 percentage points per month</b>, and its 95% interval (−4.2 to +0.5) includes zero.</p>
+    <p class="note"><b>What this means:</b> I did not hand more judgments to the AI over time. If anything, fewer.</p>
   </div>
 </div></section>
 
@@ -255,7 +273,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div>
     <div class="eyebrow">Finding 3</div>
     <h2>The newest models got the fewest calls</h2>
-    <p class="sub">If better models earned more trust, the newest ones should settle the most. Here they settle the least: Fable 5.2 decided 57% of my judgment requests, the Opus 5 and Fable 5 sessions about 74%.</p>
+    <p class="sub">If better models earned more trust, the newest ones should settle the most. Here they settle the least: in sessions answered by Fable 5.2, the AI settled 46% of my judgment requests; with Opus 5 and Fable 5 it was about 65 to 67%.</p>
     <p class="note">I pick models for some tasks, so this shows what came with each model, not what each model caused.</p>
   </div>
   <div class="chart"><h3>Share the AI settled, by answering model</h3><p class="cap">Dot = share, line = 95% interval, n = judgment requests. Hover for details.</p><svg id="models" height="300"></svg></div>
@@ -264,14 +282,15 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 <section><div class="wrap">
   <div class="eyebrow">Finding 4</div>
   <h2>When the AI recommends, I argue back</h2>
-  <p class="sub" style="margin-bottom:26px">I guessed I go along unchecked 50 to 70% of the time. Of the 3,020 times the AI recommended or judged something and I replied, my reply looked like this:</p>
-  <div class="chart"><h3>What my next message did with the recommendation</h3><p class="cap">All 3,020 decision points. Accept hands the call over; verify, modify and challenge keep it. Hover a segment.</p><svg id="uptake" height="110"></svg>
+  <p class="sub" style="margin-bottom:26px">I guessed I go along unchecked 50 to 70% of the time. At the 2,683 decision points, my reply looked like this. <b>Accept</b>: I went along without checking or changing it. <b>Verify</b>: I asked for evidence or a check. <b>Modify</b>: I kept part and changed part. <b>Challenge</b>: I said it was wrong or not good enough. <b>Confused</b> and <b>unrelated</b> replies are left out of the acceptance rate.</p>
+  <div class="chart"><h3>What my next message did with the recommendation</h3><p class="cap">All 2,683 decision points. Accept hands the call over; verify, modify and challenge keep it. Hover a segment.</p><svg id="uptake" height="110"></svg>
     <div class="legend" id="uptakeLegend"></div></div>
   <div class="grid g3" style="margin-top:16px">
-    <div class="card tile"><div class="v" style="color:var(--self)">65%</div><div class="l">pushback after I asked for a verdict or a decision</div><div class="ci">95% interval 57–71%, n = 543</div></div>
-    <div class="card tile"><div class="v" style="color:var(--self)">76%</div><div class="l">of first drafts the AI wrote for me got changed or rejected</div><div class="ci">95% interval 67–86%, n = 79</div></div>
+    <div class="card tile"><div class="v" style="color:var(--self)">60%</div><div class="l">pushback (verify, modify or challenge) after I asked for a verdict or a decision</div><div class="ci">95% interval 56–65%, n = 706</div></div>
+    <div class="card tile"><div class="v" style="color:var(--self)">71%</div><div class="l">of first drafts the AI wrote for me got changed or rejected</div><div class="ci">95% interval 61–80%, n = 86</div></div>
     <div class="card tile"><div class="v" style="color:var(--oracle)">5%</div><div class="l">of my prompts were Claude Code's own suggested next prompt, sent as is</div><div class="ci">95% interval 4–6%, n = 6,314</div></div>
   </div>
+  <p class="note" style="margin-top:14px"><b>What this means:</b> I went along unchecked with about a third of the recommendations, not half or more as I guessed. When I ask for a verdict, I argue with it most of the time.</p>
 </div></section>
 
 <section><div class="wrap split rev">
@@ -279,9 +298,26 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div>
     <div class="eyebrow">Finding 5</div>
     <h2>Checked advice got undone more often</h2>
-    <p class="sub">About one in eight recommendations I accepted unchecked was reversed within two weeks. Advice I first asked to verify came back more often, likely because I check what I already doubt.</p>
+    <p class="sub">About one in 23 recommendations I accepted unchecked was reversed within two weeks. A reversal means a later message of mine says the recommended choice, verdict or text was wrong, or undoes it. Advice I first asked to verify came back more often, likely because I check what I already doubt.</p>
+    <p class="note"><b>What this means:</b> the advice I accept without checking rarely comes back to bite me, so there is no sign of over-reliance in this measure.</p>
     <p class="note">Reversal is a proxy and a lower bound: what I later undid, not what was wrong.</p>
   </div>
+</div></section>
+
+<section id="robust"><div class="wrap">
+  <div class="eyebrow">Can I trust the coding?</div>
+  <h2>Three models coded the same prompts</h2>
+  <p class="sub" style="margin-bottom:26px">A model's labels can carry its own quirks. So Claude Haiku (twice, with different batches), Claude Sonnet and Claude Opus each coded the same random sample: 800 prompts, 400 AI replies and up to 400 decision points. If a finding holds for every coder, it does not depend on which model did the coding.</p>
+  <div class="grid g2">
+    <div class="chart"><h3>Oracle share, by coder</h3><p class="cap">Same 800 prompts. Dot = share, line = 95% interval. Dashed line: my prediction (over 50%).</p><svg id="rob1" height="220"></svg></div>
+    <div class="chart"><h3>Unchecked acceptance, by coder</h3><p class="cap">Same decision points. Shaded band: my prediction (50–70%).</p><svg id="rob2" height="220"></svg></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card tile"><div class="v">0.82</div><div class="l">kappa between Sonnet and Opus on the role labels (0.82 on uptake too): almost perfect agreement</div></div>
+    <div class="card tile"><div class="v">0.57</div><div class="l">kappa between two Haiku runs on the same prompts: Haiku does not even agree well with itself</div></div>
+    <div class="card tile"><div class="v">4 of 4</div><div class="l">coders put the oracle share above 50% and unchecked acceptance below 50%</div></div>
+  </div>
+  <p class="note" style="margin-top:14px"><b>What this means:</b> the findings hold whichever model codes. The size of a number moves by a few points between coders: Haiku reads my acceptance 5 to 8 points lower and labels fewer prompts as judgment requests. That is why Sonnet, which agrees best with Opus, is the main coder; I first ran everything with Haiku and switched after this check.</p>
 </div></section>
 
 <section id="how"><div class="wrap">
@@ -381,19 +417,8 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 </div></footer>
 
 <!-- Case-study numbers: output of the LLM_Usage_Awareness study pipeline (results/analysis.json, data_report.json),
-     run 2026-12-10/11, judge Claude Haiku via claude -p, labels not hand-validated. -->
-<script id="data" type="application/json">
-{"oracle":{"share":0.6881,"lo":0.6554,"hi":0.7151,"n":2392},
- "accept":{"share":0.3226,"lo":0.2776,"hi":0.3705,"n":2604},
- "pred":{"oracle":[0.5,1.0],"accept":[0.5,0.7]},
- "roles":{"Interpreter":191,"Contextualizer":11,"Evaluator":528,"Deliberator":12,"Decision-maker":758,"Strategist":514,"Ghost-writer":169,"Editor":209},
- "monthly":[["Apr",0.6817,0.6212,0.7295,399],["May",0.8,0.7284,0.8572,125],["Jun",0.8611,0.7708,1.0,36],["Jul",0.6786,0.6445,0.7283,280],["Aug",0.7682,0.7024,0.8253,233],["Sep",0.6972,0.6178,0.7496,469],["Oct",0.6324,0.5563,0.7239,340],["Nov",0.6464,0.5887,0.6988,379],["Dec",0.6641,0.5976,0.7462,131]],
- "drift":{"coef":0.00205,"lo":-0.01497,"hi":0.01907},
- "models":[["Opus 4.8",0.7429,0.6154,0.8824,35],["Fable 5",0.739,0.6746,0.805,249],["Opus 5",0.7368,0.6204,0.7952,209],["Fable 5.1",0.6845,0.5145,0.7695,206],["Opus 5.5",0.6722,0.6312,0.7126,726],["Fable 5.2",0.5658,0.4884,0.6441,152]],
- "uptake":[["accept",840],["verify",311],["modify",635],["challenge",818],["confused",54],["unrelated",362]],
- "reversal":[["accept",0.1179,0.082,0.1517,840],["modify",0.1465,0.0959,0.1901,635],["verify",0.1865,0.1136,0.2421,311]],
- "coverage":[["Apr",1963,119],["May",886,0],["Jun",235,0],["Jul",1073,351],["Aug",791,713],["Sep",1753,1627],["Oct",1267,1267],["Nov",1640,1640],["Dec",597,597]]}
-</script>
+     run 2026-12-12, main coder Claude Sonnet via claude -p (Haiku and Opus as robustness coders), labels not hand-validated. -->
+<script id="data" type="application/json">{"oracle":{"share":0.6209,"lo":0.5755,"hi":0.6645,"n":3284},"accept":{"share":0.3636,"lo":0.3254,"hi":0.4097,"n":2291},"pred":{"oracle":[0.5,1.0],"accept":[0.5,0.7]},"roles":{"Contextualizer":1,"Decision-maker":966,"Deliberator":4,"Editor":781,"Evaluator":750,"Ghost-writer":217,"Interpreter":106,"Strategist":459},"monthly":[["Apr",0.7423,0.6908,0.7878,489],["May",0.8114,0.7568,0.8819,175],["Jun",0.8043,0.625,0.9524,46],["Jul",0.6649,0.5728,0.7711,385],["Aug",0.7076,0.6736,0.7482,301],["Sep",0.5828,0.4926,0.6559,652],["Oct",0.5291,0.4273,0.6494,499],["Nov",0.5185,0.4678,0.5721,567],["Dec",0.5294,0.4653,0.6093,170]],"drift":{"coef":-0.01815,"lo":-0.04161,"hi":0.00532,"p":0.12965},"within":{"coef":-0.01307,"lo":-0.05071,"hi":0.02458,"p":0.49624},"models":[["Fable 5",0.6717,0.5464,0.7536,329],["Opus 4.8",0.6667,0.5435,0.8462,39],["Opus 5",0.6542,0.4684,0.7508,295],["Fable 5.1",0.5591,0.4172,0.6591,279],["Opus 5.5",0.5512,0.485,0.6124,1045],["Fable 5.2",0.4619,0.3778,0.5434,223]],"uptake":[["accept",833],["verify",248],["modify",569],["challenge",641],["confused",67],["unrelated",325]],"reversal":[["accept",0.0432,0.0223,0.0686,833],["modify",0.0562,0.0334,0.0767,569],["verify",0.0685,0.0373,0.0966,248]],"coverage":[["Apr",1963,119],["May",886,0],["Jun",235,0],["Jul",1073,351],["Aug",791,713],["Sep",1753,1627],["Oct",1267,1267],["Nov",1640,1640],["Dec",597,597]],"robust":{"oracle":[["Haiku",0.6796,0.61,0.7582,181],["Haiku, rerun",0.7247,0.6652,0.7902,178],["Sonnet (main)",0.6584,0.5902,0.7248,243],["Opus",0.7581,0.7039,0.8108,215]],"accept":[["Haiku",0.3382,0.2611,0.4051,275],["Haiku, rerun",0.3127,0.2431,0.3682,339],["Sonnet (main)",0.3889,0.3281,0.4454,270],["Opus",0.3951,0.3371,0.4483,329]]},"kappa":{"roles_work":{"Sonnet (main)|Haiku, rerun":0.53,"Sonnet (main)|Haiku":0.49,"Sonnet (main)|Opus":0.82,"Haiku, rerun|Haiku":0.57,"Haiku, rerun|Opus":0.56,"Haiku|Opus":0.54},"uptake":{"Sonnet (main)|Haiku, rerun":0.6,"Sonnet (main)|Haiku":0.57,"Sonnet (main)|Opus":0.82,"Haiku, rerun|Haiku":0.65,"Haiku, rerun|Opus":0.61,"Haiku|Opus":0.6},"response":{"Sonnet (main)|Haiku, rerun":0.51,"Sonnet (main)|Haiku":0.5,"Sonnet (main)|Opus":0.67,"Haiku, rerun|Haiku":0.51,"Haiku, rerun|Opus":0.52,"Haiku|Opus":0.58}}}</script>
 <script>
 (function(){
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -488,7 +513,7 @@ function gauge(svg, guess, A, P){
 function pairs(){
   const svg = document.getElementById('pairs'); svg.innerHTML = '';
   const w = W(svg), rows = [['Interpreter','Contextualizer','interpret'],['Evaluator','Deliberator','judge'],['Decision-maker','Strategist','decide'],['Ghost-writer','Editor','write']];
-  const mid = w/2, lab = Math.min(110, w*0.24), max = 758, half = mid - lab/2 - 8, rh = 62, top = 18;
+  const mid = w/2, lab = Math.min(110, w*0.24), max = Math.max(...Object.values(D.roles)), half = mid - lab/2 - 8, rh = 62, top = 18;
   rows.forEach((r, i) => {
     const y = top + i*rh, o = D.roles[r[0]], s = D.roles[r[1]], bw = o/max*half, sw = s/max*half;
     el('text', {x: mid, y: y+19, 'text-anchor': 'middle', class: 'lbl', fill: css('--mut')}, svg).textContent = r[2];
@@ -524,8 +549,8 @@ function drift(){
 /* dot plot by model */
 function models(){
   const svg = document.getElementById('models'); svg.innerHTML = '';
-  const w = W(svg), M = D.models, L = 86, R = 70, T = 8, rh = 44, x = v => L + (v - .4)/.6*(w - L - R);
-  [.4,.6,.8,1].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + M.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + M.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
+  const w = W(svg), M = D.models, L = 86, R = 70, T = 8, rh = 44, x = v => L + (v - .3)/.7*(w - L - R);
+  [.3,.5,.7,.9].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + M.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + M.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
   M.forEach((m, i) => {
     const yy = T + i*rh + rh/2;
     el('text', {x: L-12, y: yy+4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = m[0];
@@ -554,8 +579,8 @@ function uptake(){
 /* bars with intervals */
 function reversal(){
   const svg = document.getElementById('reversal'); svg.innerHTML = '';
-  const w = W(svg), Rv = D.reversal, L = 70, R = 60, T = 6, rh = 64, x = v => L + v/.3*(w - L - R);
-  [0,.1,.2,.3].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + Rv.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + Rv.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
+  const w = W(svg), Rv = D.reversal, L = 70, R = 60, T = 6, rh = 64, x = v => L + v/.12*(w - L - R);
+  [0,.04,.08,.12].forEach(v => { el('line', {x1: x(v), x2: x(v), y1: T, y2: T + Rv.length*rh, class: 'gridl'}, svg); el('text', {x: x(v), y: T + Rv.length*rh + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
   Rv.forEach((r, i) => {
     const yy = T + i*rh + 14;
     el('text', {x: L-12, y: yy+19, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = r[0];
@@ -583,7 +608,29 @@ function coverage(){
   });
 }
 
-function all(){ unit(); pairs(); drift(); models(); uptake(); reversal(); coverage();
+
+/* robustness: headline per coder */
+function robust(){
+  [['rob1', D.robust.oracle, [.5, 1], .3, 1], ['rob2', D.robust.accept, [.5, .7], 0, .8]].forEach(([id, rows, pred, lo, hi]) => {
+    const svg = document.getElementById(id); svg.innerHTML = '';
+    const w = W(svg), L = 104, R = 16, T = 8, rh = 40, x = v => L + (v - lo)/(hi - lo)*(w - L - R), H = T + rows.length*rh;
+    if (pred[1] < 1) el('rect', {x: x(pred[0]), y: T, width: x(pred[1]) - x(pred[0]), height: H - T, fill: css('--line2'), opacity: .55, rx: 4}, svg);
+    else el('line', {x1: x(pred[0]), x2: x(pred[0]), y1: T, y2: H, stroke: css('--fg2'), 'stroke-dasharray': '4 4', 'stroke-width': 1.5}, svg);
+    const ticks = []; for (let v = lo; v <= hi + 1e-9; v += .2) ticks.push(+v.toFixed(2));
+    ticks.forEach(v => el('text', {x: x(v), y: H + 16, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v));
+    rows.forEach((r, i) => {
+      const yy = T + i*rh + rh/2, main = r[0].includes('main');
+      el('text', {x: L - 12, y: yy + 4, 'text-anchor': 'end', class: main ? 'lblb' : 'lbl'}, svg).textContent = r[0];
+      el('line', {x1: x(r[2]), x2: x(r[3]), y1: yy, y2: yy, stroke: css(id === 'rob1' ? '--oracle' : '--self'), 'stroke-width': 2, opacity: .55}, svg);
+      el('circle', {cx: x(r[1]), cy: yy, r: main ? 8 : 6, fill: css(id === 'rob1' ? '--oracle' : '--self'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+      const hit = el('rect', {x: L, y: yy - rh/2, width: w - L - R, height: rh, fill: 'transparent'}, svg);
+      hover(hit, `<b>${r[0]}</b><br>${pct(r[1], 1)} (95% interval ${pct(r[2])}–${pct(r[3])})<br>n = ${fmt(r[4])}`);
+    });
+    svg.setAttribute('height', H + 24);
+  });
+}
+
+function all(){ unit(); pairs(); drift(); models(); uptake(); reversal(); coverage(); robust();
   document.querySelectorAll('.q .answer.on').forEach(a => { const q = a.closest('.q'), i = +q.dataset.q; gauge(q.querySelector('.gauge'), q.querySelector('input').value/100, i ? D.accept : D.oracle, i ? D.pred.accept : D.pred.oracle); }); }
 all();
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(all, 150); });
