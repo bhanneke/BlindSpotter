@@ -118,7 +118,8 @@ def test_everything(tmp_path: Path, rubrics_available) -> None:
     assert A["roles"]["coded"] == rep["prompts"] and "months" in A["roles"]["drift"]["requests_lpm"]
     assert A["uptake"]["decision_points"] > 0 and "reversal" in A
     html = (ws.reports / "report.html").read_text()
-    assert "Your predictions" in html and "<table>" in html and "data:image/png;base64" in html
+    assert "Your guesses against the data" in html and "<table" in html and "<svg" in html
+    assert "Technical appendix" in html and "Identification and estimation" in html and "e2er" not in html.lower()
 
     n = len(ws.ledger.read_text().splitlines())
     cli.main(d + ["check", "--go", "--yes"])  # nothing new: everything from the cache

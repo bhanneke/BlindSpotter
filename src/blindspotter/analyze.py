@@ -182,7 +182,9 @@ def analyze(ws: Workspace, cfg: dict[str, Any]) -> dict[str, Any]:
         R["model_test"] = {"without_model_fe": lpm(known, "y", f"months + {fe(known)}"),
                            "with_model_fe": lpm(known, "y", f"months + {fe(known)} + C(model)") if known["model"].nunique() > 1
                            else {"error": "only one model"},
-                           "share_by_model": {m: share_ci(g, "y", B, seed) for m, g in known.groupby("model")}}
+                           "share_by_model": {m: share_ci(g, "y", B, seed) for m, g in known.groupby("model")},
+                           "first_month": {m: str(g["month"].min()) for m, g in known.groupby("model")},
+                           "last_month": {m: str(g["month"].max()) for m, g in known.groupby("model")}}
         res["roles"] = R
 
     if "uptake" in p:

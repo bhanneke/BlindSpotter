@@ -15,7 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from . import predict  # noqa: E402
+from . import predict, report_html  # noqa: E402
 from .util import Workspace, read_json, write_json  # noqa: E402
 
 PAPER = ('Cheng, Ibrahim, Liu, Lam, Padmakumar, Madibekov, Yang and Jurafsky, "LLMs as Oracles: How Users Turn To LLMs '
@@ -238,7 +238,7 @@ def build(ws: Workspace, cfg: dict[str, Any]) -> str:
       f"(see data/data_report.json).\n")
     md = "\n".join(L) + "\n"
     (ws.reports / "report.md").write_text(md, encoding="utf-8")
-    (ws.reports / "report.html").write_text(_html(md), encoding="utf-8")
+    (ws.reports / "report.html").write_text(report_html.build(ws, cfg, A, D, V, RB, prev, calls, spent), encoding="utf-8")
     (ws.reports / "history").mkdir(exist_ok=True)
     if not hist or read_json(hist[-1]) != A:
         write_json(ws.reports / "history" / f"analysis-{datetime.now():%Y%m%d-%H%M%S}.json", A)
