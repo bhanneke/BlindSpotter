@@ -82,12 +82,12 @@ BlindSpotter is a four-stage pipeline. Every number in the report comes out of i
 4. **Report** (`report.py`). One HTML page with figures and your predictions next to the results. A dated copy of
    the numbers is kept for the next check.
 
-BlindSpotter grew out of a study of my own history (Björn Hanneke): 10,205 Claude Code prompts from April to December
-2026, with my predictions recorded before the first number. The project page shows what it found.
+The project page (https://bhanneke.github.io/BlindSpotter/) walks through the process and shows example results from
+one real history (10,205 Claude Code prompts, April to December 2026), with notes on how to read each chart.
 
 ## Build a long history
 
-Drift only shows over months, and the history you need tends to vanish. In my own study, transcripts with
+Drift only shows over months, and the history you need tends to vanish. In the example history on the project page, transcripts with
 replies covered only 6,314 of the 10,205 prompts. April to July were mostly gone, with only the typed prompts left,
 so uptake and the model test rest mostly on July to December. What to do, in this order:
 
