@@ -25,6 +25,11 @@ two measures the paper does not have:
 The first classification downloads the paper's two judge rubrics from the authors' release (osf.io/8k6xg, about
 20 MB, once). `blindspotter rubrics` does it up front. The project page is https://bhanneke.github.io/BlindSpotter/.
 
+Runs on macOS, Linux and Windows with Python 3.11 to 3.13. GitHub Actions runs the tests on all nine combinations.
+On Windows, BlindSpotter finds Claude Code's files in `%USERPROFILE%\.claude` (that is what `~/.claude` means
+there), and `backup setup` creates a daily Task Scheduler task instead of a macOS LaunchAgent. In
+`settings.toml`, write Windows paths with forward slashes (`C:/Users/you/.claude`) or in single quotes.
+
 ## Use
 
     blindspotter predict          # 1. four guesses about yourself, recorded before you see any number
