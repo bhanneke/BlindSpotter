@@ -556,7 +556,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
                 a(f"<p class='note'>All {len(al['coders'])} on {al['n']} common items: {T(FK)} "
                   f"{kf(al['fleiss'])} ({kf(al['fleiss_binary'])} on {binlab}); all agree on {pct(al['unanimous'])}.</p>")
 
-    asec("a-record", "A.6 Record")
+    asec("a-record", "A.6 Record" if RB else "A.5 Record")
     if V:
         a("<p><b>Your validation.</b> " + "; ".join(f"{E(k)}: kappa {v['kappa']:.2f} (n = {v['n']})" for k, v in V.items()
                                                     if v.get("kappa") is not None) + ".</p>")
