@@ -88,7 +88,7 @@ def build(ws: Workspace, cfg: dict[str, Any]) -> str:
     R, U, RV = A.get("roles", {}), A.get("uptake", {}), A.get("reversal", {})
     spent, calls = 0.0, 0
     if ws.ledger.is_file():
-        for line in ws.ledger.read_text().splitlines():
+        for line in ws.ledger.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             spent += r.get("cost_usd") or 0.0
             calls += 1

@@ -27,7 +27,7 @@ LABEL = "io.blindspotter.backup"
 
 def _claude_settings(claude_dir: Path) -> tuple[Path, dict[str, Any]]:
     f = claude_dir / "settings.json"
-    return f, (json.loads(f.read_text()) if f.is_file() else {})
+    return f, (json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {})
 
 
 def _pairs(ws: Workspace, cfg: dict[str, Any]) -> list[tuple[Path, Path, str]]:
@@ -58,7 +58,7 @@ def run(ws: Workspace, cfg: dict[str, Any]) -> dict[str, int]:
             copied += 1
     stamp = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "copied": copied, "unchanged": kept}
     (ws.backup).mkdir(parents=True, exist_ok=True)
-    (ws.backup / "last_run.json").write_text(json.dumps(stamp))
+    (ws.backup / "last_run.json").write_text(json.dumps(stamp), encoding="utf-8")
     return stamp
 
 
@@ -74,7 +74,7 @@ def status(ws: Workspace, cfg: dict[str, Any]) -> list[str]:
         n_dst = sum(1 for _ in dst.glob(pattern)) if dst.is_dir() else 0
         out.append(f"{src}: {n_src} files; backup {dst}: {n_dst} files")
     last = ws.backup / "last_run.json"
-    out.append(f"Last backup run: {json.loads(last.read_text())['at']}" if last.is_file() else "No backup run yet.")
+    out.append(f"Last backup run: {json.loads(last.read_text(encoding="utf-8"))['at']}" if last.is_file() else "No backup run yet.")
     n_exp = sum(1 for f in ws.exports.rglob("*") if f.is_file()) if ws.exports.is_dir() else 0
     out.append(f"Chat exports in {ws.exports}: {n_exp} files. ChatGPT: Settings → Data controls → Export data; "
                f"claude.ai: Settings → Privacy → Export data. Put each export .zip there (monthly is enough).")
@@ -88,12 +88,12 @@ def set_retention(cfg: dict[str, Any], days: int) -> Path:
         shutil.copy2(f, f.with_name(f"settings.json.bak-blindspotter-{datetime.now():%Y%m%d%H%M%S}"))
     cs["cleanupPeriodDays"] = days
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(cs, indent=2) + "\n")
+    f.write_text(json.dumps(cs, indent=2) + "\n", encoding="utf-8")
     return f
 
 
 def schedule(ws: Workspace, hour: int = 12) -> list[str]:
-    """Daily `blindspotter backup run`: a LaunchAgent on macOS, a crontab line elsewhere (printed, not installed)."""
+    """Daily `blindspotter backup run`: a LaunchAgent on macOS, a Task Scheduler task on Windows, a crontab line elsewhere."""
     cmd = [sys.executable, "-m", "blindspotter", "--dir", str(ws.root), "backup", "run"]
     if platform.system() == "Darwin":
         plist = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
@@ -112,5 +112,12 @@ def schedule(ws: Workspace, hour: int = 12) -> list[str]:
         r = subprocess.run(["launchctl", "load", "-w", str(plist)], capture_output=True, text=True)
         return [f"wrote {plist}", "loaded" if r.returncode == 0 else f"launchctl: {r.stderr.strip()}",
                 f"remove with: launchctl unload -w {plist} && rm {plist}"]
+    if platform.system() == "Windows":
+        task = "BlindSpotterBackup"
+        tr = f'"{sys.executable}" -m blindspotter --dir "{ws.root}" backup run'
+        r = subprocess.run(["schtasks", "/Create", "/SC", "DAILY", "/ST", f"{hour:02d}:00", "/TN", task, "/TR", tr, "/F"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return [f"Task Scheduler task {task}: " + ("created" if r.returncode == 0 else r.stderr.strip() or r.stdout.strip()),
+                f"remove with: schtasks /Delete /TN {task} /F"]
     line = f"0 {hour} * * * {' '.join(cmd)}"
     return ["Add this line with `crontab -e`:", line]

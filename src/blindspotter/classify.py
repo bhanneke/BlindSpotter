@@ -100,7 +100,7 @@ class Run:
         j, jc = judges.JUDGES_BY_NAME[name], self.cfg["judge"]
         mx, cx = int(jc["max_chars"]), int(jc["context_chars"])
         cache_path = self.ws.cache / f"{name}.json"
-        cache: dict[str, Any] = json.loads(cache_path.read_text()) if cache_path.is_file() else {}
+        cache: dict[str, Any] = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.is_file() else {}
         fp = j.fingerprint(self.model + jc.get("fingerprint_suffix", ""))  # a replicate run gets its own cache keys
         rows = []
         for it in items:
@@ -144,7 +144,7 @@ class Run:
                     f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "judge": name, "backend": jc["backend"],
                                         "model": self.model, "items": len(batch), "ok": ok,
                                         "seconds": round(time.time() - t0, 1), "error": err, **meta}) + "\n")
-                cache_path.write_text(json.dumps(cache, sort_keys=True))
+                cache_path.write_text(json.dumps(cache, sort_keys=True), encoding="utf-8")
 
         for bs in (size, RETRY_BATCH):
             pending = [r for r in todo if r[2] not in cache]

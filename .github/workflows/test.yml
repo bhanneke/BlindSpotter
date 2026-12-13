@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install . pytest
+      - name: Fetch the paper's rubrics from OSF (checked against fingerprints)
+        run: blindspotter rubrics
+      - name: Tests (synthetic histories, stand-in judge, no model calls)
+        run: python -m pytest tests -q
+      - name: CLI smoke test from a neutral folder
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          blindspotter --help
+          blindspotter --dir "$RUNNER_TEMP/ws" data
+          blindspotter --dir "$RUNNER_TEMP/ws" backup status

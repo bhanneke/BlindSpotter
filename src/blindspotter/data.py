@@ -21,11 +21,10 @@ APPROVAL = re.compile(r"^\W*(ok|okay|good|great|perfect|nice|yes|yep|sure|go ahe
 def project_of(cwd: Any, tool: str) -> str:
     if not cwd or not isinstance(cwd, str):
         return tool
-    p = cwd.rstrip("/")
-    home = str(Path.home())
-    if p == home:
+    p = Path(cwd)
+    if p == Path.home():
         return "home"
-    return Path(p).name or "home"
+    return p.name or "home"
 
 
 def collect(ws: Workspace, cfg: dict[str, Any]) -> tuple[pd.DataFrame, dict[str, Any]]:

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -28,9 +29,18 @@ class ClaudeCLI:
         cwd.mkdir(parents=True, exist_ok=True)
 
     def __call__(self, system: str, message: str) -> tuple[str, dict[str, Any]]:
-        cmd = ["claude", "-p", "--model", self.model, "--tools", "", "--no-session-persistence",
-               "--output-format", "json", "--system-prompt", system, "--disable-slash-commands", "--strict-mcp-config"]
-        r = subprocess.run(cmd, input=message, capture_output=True, text=True, timeout=self.timeout, cwd=self.cwd)
+        # On Windows `claude` is usually a .cmd wrapper: find the real path, and pass the long rubric as a file,
+        # because a .cmd wrapper cannot take a command line longer than about 8,000 characters.
+        exe = shutil.which("claude")
+        if not exe:
+            raise RuntimeError("the claude command was not found; install Claude Code or pick another backend")
+        sp = self.cwd / f"system-{hashlib.sha256(system.encode()).hexdigest()[:16]}.txt"
+        if not sp.is_file():
+            sp.write_text(system, encoding="utf-8")
+        cmd = [exe, "-p", "--model", self.model, "--tools", "", "--no-session-persistence",
+               "--output-format", "json", "--system-prompt-file", str(sp), "--disable-slash-commands", "--strict-mcp-config"]
+        r = subprocess.run(cmd, input=message, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=self.timeout, cwd=self.cwd)
         if r.returncode != 0:
             raise RuntimeError(f"claude -p failed ({r.returncode}): {r.stderr.strip()[:300]}")
         out = json.loads(r.stdout)
