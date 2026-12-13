@@ -270,6 +270,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
     a(f"<p class='mut'>BlindSpotter report, {datetime.now().day} {datetime.now():%B %Y}. {A.get('n_prompts', 0):,} messages you typed "
       f"between {A.get('first_day')} and {A.get('last_day')} ({E(tools)}). Terms with a dotted underline explain "
       f"themselves when you point at them.</p>")
+    a("<div class='proto'><b>Experimental prototype.</b> BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.</div>")
     if not V:
         a(f"<div class='warn'><b>Not checked by you yet.</b> A {T('labelling model')} labelled these messages. Run "
           f"<code>blindspotter validate</code> to label a small blind sample yourself and see how well it agrees.</div>")
@@ -562,7 +563,7 @@ def build(ws: Workspace, cfg: dict[str, Any], A: dict[str, Any], D: dict[str, An
                                                     if v.get("kappa") is not None) + ".</p>")
     a(f"<p><b>Calls.</b> {calls:,} labelling calls logged" + (f", reported cost ${spent:,.2f}" if spent else "")
       + ".</p>" + (f"<p><b>Guesses</b> recorded {E(P['recorded_at'])}.</p>" if P else "")
-      + f"<p><b>Method.</b> {E(PAPER)}. BlindSpotter, github.com/bhanneke/BlindSpotter.</p>")
+      + f"<p><b>Method.</b> {E(PAPER)}. BlindSpotter 0.1, an experimental prototype, github.com/bhanneke/BlindSpotter.</p>")
 
     nav = "".join(f'<a href="#{i}" class="l{lv}">{E(t)}</a>' for i, t, lv in toc)
     return PAGE.replace("__NAV__", nav).replace("__BODY__", "\n".join(body))
@@ -592,6 +593,7 @@ td{border-bottom:1px solid var(--ln);padding:7px 8px;vertical-align:top}table.nu
 .chart{width:100%;height:auto;margin:10px 0 4px;display:block}.ax{font-size:12px;fill:var(--mut)}.ax.sm{font-size:10px}.lab{font-size:13px;fill:var(--ink)}
 .read{background:var(--read);border-left:4px solid var(--bl);padding:12px 16px;border-radius:0 8px 8px 0}
 .warn{background:var(--warn);border-left:4px solid var(--or);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.proto{border:1px solid var(--or);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:14.5px}.proto b{color:var(--or)}
 .eq{font-family:"Times New Roman",serif;font-size:19px;text-align:center;margin:14px 0;font-style:italic}
 .regmeta{font-size:13.5px;color:var(--mut);margin:4px 0}code{font-size:13px;background:var(--soft);padding:1px 4px;border-radius:4px}
 .t{border-bottom:1.5px dotted var(--bl);cursor:help;position:relative;outline:none}

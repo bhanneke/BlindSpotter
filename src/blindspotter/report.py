@@ -98,6 +98,7 @@ def build(ws: Workspace, cfg: dict[str, Any]) -> str:
     a("# How I use AI assistants\n")
     a(f"*BlindSpotter report, {datetime.now():%Y-%m-%d %H:%M}. {A.get('n_prompts', 0):,} prompts from "
       f"{A.get('first_day')} to {A.get('last_day')} ({', '.join(f'{k} {v:,}' for k, v in A.get('by_tool', {}).items())}).*\n")
+    a("> **Experimental prototype.** BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.\n")
     if not V:
         a("> **Unvalidated.** A model coded these prompts and nobody has checked it against your own reading. "
           "Run `blindspotter validate` to code a blind sample and get the agreement (kappa).\n")

@@ -1,5 +1,7 @@
 # BlindSpotter
 
+> **Prototype.** BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.
+
 See how you use AI assistants. The tool reports:
 
 - how often you hand them the judgment ("is this good?", "what should I do?", "write it for me");
@@ -8,7 +10,7 @@ See how you use AI assistants. The tool reports:
 - how far all this is from what you thought.
 
 It reads your own history on your own machine: Claude Code, OpenAI Codex, and ChatGPT or claude.ai data exports.
-A model of your choice classifies the prompts. It sees your prompts and nothing else, and only after you say go.
+A model of your choice classifies the prompts. It sees your prompts and the AI's replies, nothing else, and only after you say go.
 
 The measures come from Cheng et al., "LLMs as Oracles: How Users Turn To LLMs for Subjective Personal Questions"
 (arXiv 2609.14849). The paper found that people under-report how often they use AI as an oracle. The tool adds

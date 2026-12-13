@@ -99,6 +99,8 @@ p{margin:0 0 14px}
 /* chart frame */
 .chart{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 22px 16px;position:relative}
 .chart h3{font-size:20px;padding-right:110px}
+.proto{font-size:14px;line-height:1.5;color:var(--fg2);border:1px solid var(--oracle);border-radius:12px;padding:10px 14px;margin:18px 0 0;max-width:560px}
+.proto b{color:var(--oracle)}
 .chart::after{content:"Example data";position:absolute;top:16px;right:18px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--bg2)}
 .lbl{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px 14px;align-items:center}
 .lbl .msg{margin:0}.lbl .arrow{font-size:13.5px;line-height:1.35;padding:7px 11px;border-radius:10px;border:1px dashed var(--line)}
@@ -250,13 +252,14 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 
 <header class="hero"><div class="wrap">
   <div>
-    <div class="kicker">Open source · runs on your own history</div>
+    <div class="kicker">Prototype · open source · runs on your own history</div>
     <h1>How often do you let the AI <em>decide for you?</em></h1>
     <p class="lede">BlindSpotter reads your chat history with AI assistants (Claude Code, Codex, ChatGPT, claude.ai) on your own computer. It finds the moments where you asked the AI for a judgment and counts how often you let the AI decide. It also shows whether that changes over time and what you did with the AI's advice.</p>
     <div class="cta">
       <a class="btn primary" href="#start">Get started</a>
       <a class="btn" href="#how">How it works</a>
     </div>
+    <p class="proto"><b>Experimental prototype.</b> Version 0.1. An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement.</p>
     <p class="inspired">Based on the 2026 study "LLMs as Oracles" by Cheng and colleagues <a class="ref" href="#ref-1">[1]</a>. It found that people let AI make judgments for them more often than they think.</p>
   </div>
   <figure class="herofig" style="margin:0">
@@ -519,6 +522,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <div class="eyebrow">FAQ</div>
   <h2>Questions</h2>
   <div class="faq">
+    <details><summary>Is BlindSpotter finished?</summary><p>No. BlindSpotter is an experimental prototype (version 0.1). An AI model labels your messages, and those labels have not been checked against human coding. Commands and output may change. Read the numbers as a starting point for reflection, not as a reliable measurement. Feedback and bug reports are welcome on GitHub.</p></details>
     <details><summary>What does it cost?</summary><p>Collecting, analysing and reporting are free. Classification makes one model call per batch of 20 prompts; <code>blindspotter plan</code> shows the number of calls before anything runs. With the default Claude Code login it counts against your plan; with an API key you pay that provider's price. Answers are cached, so monthly checks only pay for new prompts.</p></details>
     <details><summary>How accurate are the labels?</summary><p>As accurate as the model that codes them. In the example, two strong models agreed almost perfectly with each other (kappa 0.82) and a small model agreed only moderately. Run <code>blindspotter robustness</code> to compare models on your data, and <code>blindspotter validate</code> to compare the labels with your own reading.</p></details>
     <details><summary>Does it work on Windows?</summary><p>Yes. BlindSpotter runs on Windows, macOS and Linux with Python 3.11 to 3.13; automated tests run on all of them. On Windows the daily backup uses the Task Scheduler.</p></details>
