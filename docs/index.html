@@ -197,6 +197,33 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 .faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
 .faq summary{cursor:pointer;font-weight:650;font-size:16px}
 .faq details p{margin:10px 0 0;color:var(--fg2);font-size:15.5px}
+
+/* motion: elements start hidden inside .anim and settle when the block scrolls into view (.in) */
+.anim{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.anim.in{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.anim .grow,.anim .growY,.anim .pop{transform-box:fill-box}
+.anim .grow{transform:scaleX(0);transform-origin:left center;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.anim .growR{transform-origin:right center}
+.anim .growC{transform-origin:center}
+.anim .growY{transform:scaleY(0);transform-origin:center bottom;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.anim .pop{opacity:0;transform:scale(.3);transform-origin:center;transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.anim .fade{opacity:0 !important;transition:opacity .9s ease}
+.anim .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease .1s}
+.anim.in .grow,.anim.in .growY,.anim.in .pop{transform:none;opacity:1}
+.anim.in .fade{opacity:1 !important}
+.anim.in polygon.fade{opacity:.16 !important}
+.anim.in .draw{stroke-dashoffset:0}
+.flow .anim .msg,.flow .anim .tag{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.flow .anim.in .msg,.flow .anim.in .tag{opacity:1;transform:none}
+.flow .anim.in .msg:nth-of-type(1){transition-delay:.35s}.flow .anim.in .msg:nth-of-type(2){transition-delay:1.0s}.flow .anim.in .msg:nth-of-type(3){transition-delay:1.7s}
+.flow .anim.in .tag:nth-child(1){transition-delay:.4s}.flow .anim.in .tag:nth-child(2){transition-delay:.8s}.flow .anim.in .tag:nth-child(3){transition-delay:1.2s}.flow .anim.in .tag:nth-child(4){transition-delay:1.6s}
+.flow .anim .fl-step span{transition:background .6s ease,color .6s ease,box-shadow .6s ease}
+.flow .anim.in .fl-step span{background:var(--oracle);color:var(--bg);box-shadow:0 0 0 6px var(--glow-o)}
+.chart,.card,.fl-body{transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.chart:hover,.card:hover{border-color:var(--line2);box-shadow:0 18px 40px -28px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){.anim,.rv,.anim *,.flow .anim .msg,.flow .anim .tag{opacity:1!important;transform:none!important;transition:none!important;stroke-dashoffset:0!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -212,65 +239,65 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 <header class="hero"><div class="wrap">
   <div>
     <div class="kicker">Open source · runs on your own history</div>
-    <h1>How often do you let the AI <em>make the call?</em></h1>
-    <p class="lede">BlindSpotter reads your Claude Code, Codex, ChatGPT and claude.ai history on your own machine. It finds the prompts where you asked the AI for a judgment, measures how often you let the AI settle it, tracks whether that changes over time, and shows what you did with the AI's advice.</p>
+    <h1>How often do you let the AI <em>decide for you?</em></h1>
+    <p class="lede">BlindSpotter reads your chat history with AI assistants (Claude Code, Codex, ChatGPT, claude.ai) on your own computer. It finds the moments where you asked the AI for a judgment and counts how often you let the AI decide. It also shows whether that changes over time and what you did with the AI's advice.</p>
     <div class="cta">
       <a class="btn primary" href="#start">Get started</a>
       <a class="btn" href="#how">How it works</a>
     </div>
-    <p class="inspired">Built on the measures of <a href="https://arxiv.org/abs/2609.14849">"LLMs as Oracles"</a> (Cheng et al., 2026), which found that people turn to AI as an oracle more often than they report <a class="ref" href="#ref-1">[1]</a>.</p>
+    <p class="inspired">Based on the 2026 study "LLMs as Oracles" by Cheng and colleagues <a class="ref" href="#ref-1">[1]</a>. It found that people let AI make judgments for them more often than they think.</p>
   </div>
   <figure class="herofig" style="margin:0">
     <div class="top">
       <div><div class="big" id="bigN">62%</div></div>
-      <div class="bigcap">of judgment requests handed the call to the AI, in an example history</div>
+      <div class="bigcap">of the judgment requests in an example history asked the AI to decide</div>
     </div>
-    <canvas id="unit" aria-label="Unit chart: 3,284 judgment requests by month, colored by who settles the call"></canvas>
-    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>The AI settles it</span><span><i class="sw" style="background:var(--self)"></i>The user settles it</span><span class="mut">One dot per prompt, example data</span></div>
+    <canvas id="unit" aria-label="Unit chart: 3,284 judgment requests by month, colored by who decides"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>Asked the AI to decide</span><span><i class="sw" style="background:var(--self)"></i>Asked for arguments or options</span><span class="mut">One dot per prompt</span></div>
   </figure>
 </div></header>
 
 <section id="how"><div class="wrap">
   <div class="eyebrow">How it works</div>
-  <h2>From your history to a report, step by step</h2>
-  <p class="sub" style="margin-bottom:30px">BlindSpotter is a command-line tool that runs on your computer. Here is what happens, following one made-up example exchange through every step.</p>
+  <h2>From your history to a report in four steps</h2>
+  <p class="sub" style="margin-bottom:30px">BlindSpotter is a command-line program. The four steps below follow one invented conversation through the tool.</p>
   <ol class="flow">
-    <li>
+    <li class="anim">
       <div class="fl-step"><span>1</span>Collect</div>
       <div class="fl-body">
-        <h3>Read your history, keep only what you typed</h3>
-        <p>BlindSpotter reads the files your AI tools already keep: Claude Code transcripts in <code>~/.claude</code>, Codex sessions in <code>~/.codex</code>, and ChatGPT or claude.ai exports you drop into a folder. It keeps only prompts you typed yourself and drops automated runs, tool output, slash commands and text the tool injected, counting each dropped entry by reason. Each prompt is stored with the AI's reply to it and with your next message.</p>
-        <div class="ex"><div class="ex-l">Example exchange</div>
+        <h3>Read your history and keep what you typed</h3>
+        <p>Your AI tools already store your conversations on your computer: Claude Code in <code>~/.claude</code>, Codex in <code>~/.codex</code>. For ChatGPT and claude.ai you download an export and put it in a folder. BlindSpotter reads these files and keeps only the messages you typed yourself. For each message it also keeps the AI's answer and your next message.</p>
+        <div class="ex"><div class="ex-l">Example conversation</div>
           <div class="msg you"><b>You</b> Is this identification strategy convincing, or do we need a placebo test?</div>
-          <div class="msg ai"><b>AI</b> It's convincing as it stands; the event window is clean. I'd skip the placebo test and move on to writing.</div>
+          <div class="msg ai"><b>AI</b> It is convincing as it stands. I would skip the placebo test and start writing.</div>
           <div class="msg you"><b>You</b> ok, go ahead and draft the results section</div></div>
-        <p class="fl-note">Runs locally. Nothing leaves your machine.</p>
+        <p class="fl-note">Runs on your computer. Nothing is sent anywhere.</p>
       </div>
     </li>
-    <li>
-      <div class="fl-step"><span>2</span>Classify</div>
+    <li class="anim">
+      <div class="fl-step"><span>2</span>Label</div>
       <div class="fl-body">
-        <h3>A model labels each prompt, reply and follow-up</h3>
-        <p>A language model you choose (by default Claude, through your own Claude Code login) reads the exchange and labels it with fixed rubrics. Your prompt gets one of eight roles from the paper: did it ask the AI to settle a judgment, or to give you material to judge yourself? The AI's reply gets a score for how far it decides for you. If the reply recommends something, your next message gets an uptake label. Later messages in the same project are checked for whether they undo that advice.</p>
+        <h3>An AI model labels each conversation</h3>
+        <p>A model of your choice reads each conversation and answers four fixed questions about it. Does your message ask the AI for a judgment, and if so, does it ask the AI to decide or to give you arguments and options? Does the AI's answer recommend something? What did you do with the recommendation? Did you take it back later?</p>
         <div class="ex"><div class="ex-l">Labels for the example</div>
-          <div class="tags"><span class="tag o">Prompt → Evaluator (the AI settles it)</span><span class="tag">Reply → recommends: a decision point</span><span class="tag o">Next message → accept</span><span class="tag">Later messages → not reversed</span></div></div>
-        <p class="fl-note">The only step that sends anything: prompt texts, with the end of the previous reply as context, go to the model you picked. BlindSpotter shows the number of calls first and asks before sending. Answers are cached, so a prompt is never coded twice.</p>
+          <div class="tags"><span class="tag o">Your question: asks the AI to decide whether the method is convincing</span><span class="tag">AI answer: a recommendation</span><span class="tag o">Your reply: accepted without checking</span><span class="tag">Later: not taken back</span></div></div>
+        <p class="fl-note">This is the only step that sends anything. Your messages go to the model you chose, by default Claude through your own Claude Code login. BlindSpotter first shows how many requests it will make and asks before sending. It stores every answer, so no message is labelled twice.</p>
       </div>
     </li>
-    <li>
-      <div class="fl-step"><span>3</span>Analyse</div>
+    <li class="anim">
+      <div class="fl-step"><span>3</span>Count</div>
       <div class="fl-body">
-        <h3>Count, compare, and test for change</h3>
-        <p>From the labels BlindSpotter computes shares: how many of your judgment requests let the AI settle the call, how often you accept a recommendation unchecked, how often accepted advice is undone later. Each share comes with a 95% interval from resampling whole sessions. A monthly trend, with project and tool held fixed, shows whether a share drifts. The same trend within one model tells drift in you apart from a new model.</p>
-        <p class="fl-note">Runs locally. Every number in the report comes from this step; nothing is typed in by hand.</p>
+        <h3>Turn labels into numbers</h3>
+        <p>From the labels, BlindSpotter computes shares. For example: of all your judgment requests, how many asked the AI to decide? Of all recommendations, how many did you accept without checking? Each share comes with a 95% interval, the range in which the true value most likely lies. BlindSpotter also tracks each share month by month.</p>
+        <p class="fl-note">Runs on your computer.</p>
       </div>
     </li>
-    <li>
+    <li class="anim">
       <div class="fl-step"><span>4</span>Report</div>
       <div class="fl-body">
-        <h3>One page, set against your own predictions</h3>
-        <p>Before the first number, BlindSpotter asks for four guesses about your own use. The report, a single HTML page, puts each guess next to the measured value, shows the charts below for your history, and states how many months have full transcripts. Run it again next month and it compares the new numbers with your last check.</p>
-        <p class="fl-note">Optional: code a blind sample yourself to measure how far the model's labels agree with yours, or let other models recode a sample to see whether the results depend on the coder.</p>
+        <h3>Compare the numbers with your own guesses</h3>
+        <p>Before it shows any number, BlindSpotter asks you four questions about your habits, such as "How often do you accept the AI's advice without checking?" The report puts each guess next to the measured value and shows the charts below for your own history. Run it again next month and it shows what changed.</p>
+        <p class="fl-note">Runs on your computer. The report is a single web page that opens in your browser.</p>
       </div>
     </li>
   </ol>
@@ -279,107 +306,107 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
 <section id="results"><div class="wrap">
   <div class="eyebrow">Example results</div>
   <h2>What the report shows, and how to read it</h2>
-  <p class="sub">The charts below come from one real history: 10,205 Claude Code prompts over nine months, coded by Claude Sonnet. Your report has the same charts for your own history. Each one answers one question.</p>
+  <p class="sub">The charts below use one real history: 10,205 messages typed into Claude Code over nine months, labelled by Claude Sonnet. Your report shows the same charts for your own history.</p>
   <div class="grid g4" style="margin:30px 0 0">
-    <div class="card tile"><div class="v">10,205</div><div class="l">prompts typed</div></div>
-    <div class="card tile"><div class="v">3,284</div><div class="l">judgment requests among them</div></div>
-    <div class="card tile"><div class="v">2,683</div><div class="l">decision points: the AI recommended something and the user replied</div></div>
-    <div class="card tile"><div class="v">213</div><div class="l">sessions</div></div>
+    <div class="card tile anim"><div class="v count" data-to="10205">10,205</div><div class="l">messages typed</div></div>
+    <div class="card tile anim"><div class="v count" data-to="3284">3,284</div><div class="l">of them asked the AI for a judgment</div></div>
+    <div class="card tile anim"><div class="v count" data-to="2683">2,683</div><div class="l">times the AI recommended something and the user replied</div></div>
+    <div class="card tile anim"><div class="v count" data-to="213">213</div><div class="l">separate sessions</div></div>
   </div>
 </div></section>
 
 <section class="tight"><div class="wrap split">
   <div>
     <div class="eyebrow">Question 1</div>
-    <h2>What kind of help do you ask for?</h2>
-    <p class="sub">Each row is one kind of help from the paper. On the left, the version where the AI settles it ("Is this convincing?"); on the right, the version where you keep the call ("What speaks for and against it?").</p>
-    <div class="read"><b>How to read it.</b> Long bars on the left mean you tend to ask for the verdict itself. In this example, 750 requests asked for a verdict (Evaluator) and only 4 for the considerations behind one (Deliberator): a habit worth noticing, because it skips the step of weighing the arguments yourself.</div>
+    <h2>What do you ask the AI for: a decision, or the arguments?</h2>
+    <p class="sub">When a message asks for a judgment, BlindSpotter sorts it into one of four kinds: understanding something, judging something, deciding what to do, or writing something. For each kind there are two ways to ask. You can ask the AI to decide ("Is this convincing?"), or you can ask for arguments or options and decide yourself ("What speaks for and against it?"). The categories come from the "LLMs as Oracles" study <a class="ref" href="#ref-1">[1]</a>.</p>
+    <div class="read"><b>How to read it.</b> Orange bars count requests that asked the AI to decide, blue bars requests for arguments or options. In this example, the user asked 750 times whether something was good or right, and only 4 times for the arguments behind such a judgment.</div>
   </div>
-  <div class="chart"><h3>Judgment requests by kind of help</h3><p class="cap">Hover a bar for the count.</p><svg id="pairs" height="300"></svg>
-    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>The AI settles it</span><span><i class="sw" style="background:var(--self)"></i>You settle it</span></div></div>
+  <div class="chart anim"><h3>Judgment requests by kind</h3><p class="cap">Hover a bar for the count.</p><svg id="pairs" height="300"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--oracle)"></i>Asked the AI to decide</span><span><i class="sw" style="background:var(--self)"></i>Asked for arguments or options</span></div></div>
 </div></section>
 
 <section class="tight"><div class="wrap split rev">
-  <div class="chart"><h3>Share of judgment requests the AI settled, by month</h3><p class="cap">Line = monthly share, band = 95% interval. Shaded months have prompt history only. Hover for details.</p><svg id="drift" height="300"></svg></div>
+  <div class="chart anim"><h3>Share of judgment requests that asked the AI to decide, by month</h3><p class="cap">Band: 95% interval. For the shaded months, only the typed messages survive, without the AI's answers. Hover for details.</p><svg id="drift" height="300"></svg></div>
   <div>
     <div class="eyebrow">Question 2</div>
-    <h2>Is it drifting?</h2>
-    <p class="sub">The share of judgment requests the AI settled, month by month.</p>
-    <div class="read"><b>How to read it.</b> A line that climbs while the band stays narrow means you hand over more and more. Look at the trend figure too: it holds the project fixed, so switching projects does not count as change. In this example the raw share fell from about 70% to about 52%, but the trend with projects held fixed is <b id="driftTxt">−1.8 points per month</b> with an interval that includes zero: no rise, no clear fall.</div>
+    <h2>Do you leave more decisions to the AI over time?</h2>
+    <p class="sub">Each point shows, for one month, the share of judgment requests that asked the AI to decide.</p>
+    <div class="read"><b>How to read it.</b> A line that rises over the months means you leave more decisions to the AI. In this example the share fell, from about 70% in summer to about 52% in autumn. Part of that fall came from working on different projects. With the project taken into account, the change is <b id="driftTxt">−1.8 points per month</b>, and its 95% interval includes zero. So there was no rise, and the fall is uncertain.</div>
   </div>
 </div></section>
 
 <section class="tight"><div class="wrap split">
   <div>
     <div class="eyebrow">Question 3</div>
-    <h2>Is it you, or the model?</h2>
+    <h2>Does it depend on which AI model you used?</h2>
     <p class="sub">The same share, split by the model that answered.</p>
-    <div class="read"><b>How to read it.</b> If newer models get a higher share, you may trust them more because they got better. If the share also rises within one model, the change is in you. In this example the newest models settled the fewest calls: 46% with Fable 5.2 against 65 to 67% with Opus 5 and Fable 5. Users pick models for some tasks, so this shows what came with each model; it does not show what each model caused.</div>
+    <div class="read"><b>How to read it.</b> If newer models get the highest shares, people may hand more decisions to models that they trust more. In this example the opposite happened. With Fable 5.2, the newest model, the user asked the AI to decide in 46% of judgment requests. With Opus 5 and Fable 5 it was 65 to 67%. The chart cannot say why, because people also pick different models for different tasks.</div>
   </div>
-  <div class="chart"><h3>Share the AI settled, by answering model</h3><p class="cap">Dot = share, line = 95% interval, n = judgment requests. Hover for details.</p><svg id="models" height="300"></svg></div>
+  <div class="chart anim"><h3>Share that asked the AI to decide, by model</h3><p class="cap">Dot: share. Line: 95% interval. n: number of judgment requests. Hover for details.</p><svg id="models" height="300"></svg></div>
 </div></section>
 
 <section class="tight"><div class="wrap">
   <div class="eyebrow">Question 4</div>
-  <h2>What do you do with the AI's advice?</h2>
-  <p class="sub" style="margin-bottom:22px">Every time the AI recommends or judges something, your next message shows what you did with it. <b>Accept</b>: went along without checking or changing it. <b>Verify</b>: asked for evidence or a check. <b>Modify</b>: kept part, changed part. <b>Challenge</b>: said it was wrong or not good enough. Confused and unrelated replies are left out of the rates.</p>
-  <div class="chart"><h3>Replies to the AI's recommendations</h3><p class="cap">All 2,683 decision points in the example. Hover a segment.</p><svg id="uptake" height="110"></svg>
+  <h2>What do you do when the AI recommends something?</h2>
+  <p class="sub" style="margin-bottom:22px">Whenever the AI recommends something or gives a verdict, BlindSpotter looks at your next message. <b>Accept</b>: you went along without checking or changing it. <b>Verify</b>: you asked for evidence or a check. <b>Modify</b>: you kept part of it and changed part. <b>Challenge</b>: you said it was wrong or not good enough. Replies that do not respond to the recommendation are left out of the percentages.</p>
+  <div class="chart anim"><h3>Replies to the AI's recommendations</h3><p class="cap">All 2,683 recommendations in the example. Hover a segment.</p><svg id="uptake" height="110"></svg>
     <div class="legend" id="uptakeLegend"></div></div>
   <div class="grid g3" style="margin-top:16px">
-    <div class="card tile"><div class="v" style="color:var(--oracle)">36%</div><div class="l">unchecked acceptance: share of recommendations accepted without checking or changing</div><div class="ci">95% interval 33–41%, n = 2,291</div></div>
-    <div class="card tile"><div class="v" style="color:var(--self)">60%</div><div class="l">pushback after asking for a verdict or a decision</div><div class="ci">95% interval 56–65%, n = 706</div></div>
-    <div class="card tile"><div class="v" style="color:var(--self)">71%</div><div class="l">of first drafts the AI wrote got changed or rejected</div><div class="ci">95% interval 61–80%, n = 86</div></div>
+    <div class="card tile anim"><div class="v count" data-to="36" data-suffix="%" style="color:var(--oracle)">36%</div><div class="l">of recommendations were accepted without checking or changing them</div><div class="ci">95% interval 33–41%, n = 2,291</div></div>
+    <div class="card tile anim"><div class="v count" data-to="60" data-suffix="%" style="color:var(--self)">60%</div><div class="l">of verdicts and decisions the user had asked for were then checked, changed or rejected</div><div class="ci">95% interval 56–65%, n = 706</div></div>
+    <div class="card tile anim"><div class="v count" data-to="71" data-suffix="%" style="color:var(--self)">71%</div><div class="l">of texts the AI wrote on request were changed or rejected</div><div class="ci">95% interval 61–80%, n = 86</div></div>
   </div>
-  <div class="read" style="margin-top:16px"><b>How to read it.</b> A large orange segment means you mostly take the advice as it comes. That is fine when the advice is good, which is what Question 5 checks. In this example about a third of recommendations were accepted unchecked, and asking for a verdict usually led to an argument with it.</div>
+  <div class="read" style="margin-top:16px"><b>How to read it.</b> The orange part is the advice taken as it came. In this example, about a third of recommendations were accepted without checking. When the user asked for a verdict, they usually questioned or changed it afterwards.</div>
 </div></section>
 
 <section class="tight"><div class="wrap split rev">
-  <div class="chart"><h3>Undone within 14 days, by what the user did first</h3><p class="cap">Share of recommendations followed and later reversed. Line = 95% interval.</p><svg id="reversal" height="240"></svg></div>
+  <div class="chart anim"><h3>Advice taken back within 14 days</h3><p class="cap">Share of followed recommendations that a later message took back, by how the user first reacted. Line: 95% interval.</p><svg id="reversal" height="240"></svg></div>
   <div>
     <div class="eyebrow">Question 5</div>
-    <h2>Does accepted advice come back to bite?</h2>
-    <p class="sub">A reversal is a later message in the same project that says the advice was wrong or undoes it.</p>
-    <div class="read"><b>How to read it.</b> If advice you accepted unchecked gets reversed more often than advice you checked first, you may be accepting too easily. In this example it is the other way round: about 1 in 23 unchecked acceptances came back, fewer than for checked advice, probably because people check what they already doubt. Reversal only counts what was undone, so it is a lower bound.</div>
+    <h2>How often do you later undo advice you followed?</h2>
+    <p class="sub">BlindSpotter checks your later messages in the same project. If one of them says the advice was wrong or reverses it, the advice counts as taken back.</p>
+    <div class="read"><b>How to read it.</b> If advice accepted without checking is taken back more often than advice that was checked first, you may be accepting too easily. In this example, 4% of the unchecked advice was taken back, and 7% of the checked advice. A likely reason: people check the advice they already doubt. BlindSpotter only sees what a later message took back, so the real share of wrong advice can be higher.</div>
   </div>
 </div></section>
 
 <section class="tight"><div class="wrap">
   <div class="eyebrow">Question 6</div>
   <h2>How well do you know your own habits?</h2>
-  <p class="sub" style="margin-bottom:22px">BlindSpotter records four guesses before it shows a number. The report sets each guess against the measured value. Here are two of them from the example.</p>
+  <p class="sub" style="margin-bottom:22px">Before showing any number, BlindSpotter asks for four guesses. The report compares each guess with the measured value. Two of them from the example:</p>
   <div class="grid g2">
-    <div class="chart"><h3>Oracle share: predicted over 50%</h3><svg class="gauge" id="g1" height="96"></svg><p class="verdict" id="v1"></p></div>
-    <div class="chart"><h3>Unchecked acceptance: predicted 50–70%</h3><svg class="gauge" id="g2" height="96"></svg><p class="verdict" id="v2"></p></div>
+    <div class="chart anim"><h3>Asked the AI to decide: guessed over 50%</h3><svg class="gauge" id="g1" height="96"></svg><p class="verdict" id="v1"></p></div>
+    <div class="chart anim"><h3>Accepted advice without checking: guessed 50–70%</h3><svg class="gauge" id="g2" height="96"></svg><p class="verdict" id="v2"></p></div>
   </div>
-  <div class="read" style="margin-top:16px"><b>How to read it.</b> The gray band is your guess, the orange dot the measured value with its interval. In the paper behind this tool, people under-reported how often they used AI as an oracle. In this example the oracle share matched the guess, but acceptance came out far lower than guessed.</div>
+  <div class="read" style="margin-top:16px"><b>How to read it.</b> Gray band: the guess. Orange dot: the measured value, with its 95% interval. In this example the first guess was right. The second was far too high: the user accepted advice without checking much less often than they thought.</div>
 </div></section>
 
 <section class="tight" id="robust"><div class="wrap">
   <div class="eyebrow">Optional check</div>
-  <h2>Do the results depend on the model that coded them?</h2>
-  <p class="sub" style="margin-bottom:22px"><code>blindspotter robustness</code> lets other models recode a random sample. In the example, Claude Haiku (twice), Claude Sonnet and Claude Opus coded the same 800 prompts and the same decision points.</p>
+  <h2>Would a different labelling model give different results?</h2>
+  <p class="sub" style="margin-bottom:22px">The labels in step 2 come from an AI model, and models make mistakes. <code>blindspotter robustness</code> lets other models label a random sample of the same messages. In the example, Claude Haiku (twice), Claude Sonnet and Claude Opus each labelled the same 800 messages.</p>
   <div class="grid g2">
-    <div class="chart"><h3>Oracle share, by coder</h3><p class="cap">Dashed line: the prediction (over 50%).</p><svg id="rob1" height="220"></svg></div>
-    <div class="chart"><h3>Unchecked acceptance, by coder</h3><p class="cap">Shaded band: the prediction (50–70%).</p><svg id="rob2" height="220"></svg></div>
+    <div class="chart anim"><h3>Asked the AI to decide, by labelling model</h3><p class="cap">Dashed line: the guess (over 50%).</p><svg id="rob1" height="220"></svg></div>
+    <div class="chart anim"><h3>Accepted without checking, by labelling model</h3><p class="cap">Shaded band: the guess (50–70%).</p><svg id="rob2" height="220"></svg></div>
   </div>
-  <div class="read" style="margin-top:16px"><b>How to read it.</b> If every coder lands on the same side of your prediction, the finding does not hinge on one model. Agreement between coders is measured with kappa (see the glossary): in this example Sonnet and Opus agreed at 0.82, two Haiku runs only at 0.57. That is why Sonnet coded the full example, and why the default setup checks a second model.</div>
+  <div class="read" style="margin-top:16px"><b>How to read it.</b> If all models land on the same side of the guess, the result does not depend on which model did the labelling. That is the case here. Sonnet and Opus also gave the same label to most messages (kappa 0.82, see the glossary), while two runs of Haiku agreed less with each other (0.57). The example therefore uses Sonnet's labels.</div>
 </div></section>
 
 <section id="history"><div class="wrap split">
   <div>
     <div class="eyebrow">Build a long history</div>
-    <h2>Drift needs months, and your tools delete them</h2>
-    <p class="sub">Claude Code deletes session transcripts after 30 days by default. The typed prompts survive, without the replies or the model name, so the reply-based questions (3 to 5) only cover months with full transcripts. In the example, April to July were mostly gone.</p>
+    <h2>Changes show up over months, and your tools delete old conversations</h2>
+    <p class="sub">By default, Claude Code deletes a conversation after 30 days and keeps only the messages you typed. Without the AI's answers, questions 3 to 5 cannot be answered for those months. In the example, most conversations from April to July were already gone.</p>
   </div>
-  <div class="chart"><h3>Prompts by month in the example</h3><p class="cap">Blue: full transcript, with reply and model. Gray: prompt history only.</p><svg id="coverage" height="290"></svg>
-    <div class="legend"><span><i class="sw" style="background:var(--self)"></i>Full transcript</span><span><i class="sw" style="background:var(--neutral)"></i>Prompt history only</span></div></div>
+  <div class="chart anim"><h3>Messages by month in the example</h3><p class="cap">Blue: full conversation, with the AI's answers. Gray: only the typed messages survived.</p><svg id="coverage" height="290"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--self)"></i>Full conversation</span><span><i class="sw" style="background:var(--neutral)"></i>Typed messages only</span></div></div>
 </div>
 <div class="wrap" style="margin-top:34px">
   <ol class="steps">
-    <li><div><strong>Stop the loss today</strong><p>Raise Claude Code's retention, copy every session into BlindSpotter's backup, and copy new ones daily. It asks before each step and never deletes anything.</p><pre><code><span class="p">$</span> blindspotter backup setup</code></pre></div></li>
-    <li><div><strong>Recover what is still there</strong><p>Typed prompts survive in <code>~/.claude/history.jsonl</code>, and BlindSpotter reads them. If a machine backup (Time Machine or similar) holds older <code>~/.claude/projects/</code> folders, restore them into <code>~/.blindspotter/backup/claude/projects/</code>.</p></div></li>
-    <li><div><strong>Export your chat apps</strong><p>An export holds every conversation you have not deleted, often years. ChatGPT: Settings → Data controls → Export data. claude.ai: Settings → Privacy → Export data. Drop the <code>.zip</code> into <code>~/.blindspotter/exports/</code>.</p></div></li>
-    <li><div><strong>Come back monthly</strong><p>Each check adds the new month and compares it with the last one.</p><pre><code><span class="p">$</span> blindspotter check --go</code></pre></div></li>
+    <li class="anim"><div><strong>Stop the deleting</strong><p>One command keeps conversations for ten years instead of 30 days, copies all of them into a backup folder, and offers to repeat the copy every day. It asks before each step and never deletes anything.</p><pre><code><span class="p">$</span> blindspotter backup setup</code></pre></div></li>
+    <li class="anim"><div><strong>Recover what is left</strong><p>Your typed Claude Code messages survive in <code>~/.claude/history.jsonl</code>, and BlindSpotter reads them. If a computer backup (Time Machine or similar) still has older conversations in <code>~/.claude/projects/</code>, copy them into <code>~/.blindspotter/backup/claude/projects/</code>.</p></div></li>
+    <li class="anim"><div><strong>Export your chat apps</strong><p>A data export contains every conversation you have not deleted, often several years. ChatGPT: Settings → Data controls → Export data. claude.ai: Settings → Privacy → Export data. Put the <code>.zip</code> file into <code>~/.blindspotter/exports/</code>.</p></div></li>
+    <li class="anim"><div><strong>Run it every month</strong><p>Each run adds the new month and shows what changed since the last one.</p><pre><code><span class="p">$</span> blindspotter check --go</code></pre></div></li>
   </ol>
 </div></section>
 
@@ -426,7 +453,7 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
     <div>
       <div class="eyebrow">Method</div>
       <h3 style="font-size:24px;margin-bottom:12px">Where the measures come from</h3>
-      <p class="mut" style="font-size:15.5px">The role and response rubrics are the judge instructions of Cheng et al. <a class="ref" href="#ref-1">[1]</a>, downloaded word for word from the authors' release <a class="ref" href="#ref-2">[2]</a> on first use and checked against a fingerprint. For work prompts BlindSpotter adds three marked passages. Uptake and reversal are BlindSpotter's own additions; the paper does not measure what people do with the answers.</p>
+      <p class="mut" style="font-size:15.5px">The labelling instructions for questions 1 to 3 are those of Cheng et al. <a class="ref" href="#ref-1">[1]</a>, downloaded word for word from the authors' release <a class="ref" href="#ref-2">[2]</a> on first use and checked against a fingerprint. For work prompts BlindSpotter adds three marked passages. Questions 4 and 5, what people do with the AI's advice, are BlindSpotter's own additions; the study does not measure them.</p>
       <p class="mut" style="font-size:15.5px">A model codes the prompts, and its errors carry into every number. <code>validate</code> measures agreement with your own coding (Cohen's kappa <a class="ref" href="#ref-3">[3]</a>); <code>robustness</code> measures agreement between models.</p>
     </div>
   </div>
@@ -437,16 +464,16 @@ footer{padding:44px 0 70px;border-top:1px solid var(--line);color:var(--mut);fon
   <h2>Terms</h2>
   <dl class="gloss">
     <dt>Judgment request</dt><dd>A prompt that asks the AI to take part in a judgment: interpret something, evaluate it, decide something or write something for you. Plain task instructions ("run the tests", "fix the bug") are not judgment requests.</dd>
-    <dt>Oracle share</dt><dd>Of your judgment requests, the share that ask the AI to settle the judgment (a verdict, a decision, the one reading, the finished text) rather than give you options or considerations to judge yourself. The term comes from the paper "LLMs as Oracles".</dd>
-    <dt>The eight roles</dt><dd>The AI settles it: Interpreter, Evaluator, Decision-maker, Ghost-writer. You settle it: Contextualizer, Deliberator, Strategist, Editor. Each pair covers the same kind of help.</dd>
-    <dt>Decision point</dt><dd>A reply in which the AI recommends or judges something, followed by your next message.</dd>
-    <dt>Uptake</dt><dd>What your next message does with a recommendation: accept, verify, modify, challenge, confused or unrelated.</dd>
-    <dt>Unchecked acceptance</dt><dd>The share of decision points where you went along without asking for evidence, changing the advice or arguing against it. Confused and unrelated replies are left out.</dd>
-    <dt>Reversal</dt><dd>A later message in the same project, within 14 days, that says advice you followed was wrong or undoes it. A lower bound: it counts only what you undid.</dd>
-    <dt>Coder</dt><dd>The AI model that labels your prompts with the rubrics.</dd>
+    <dt>Oracle share</dt><dd>Of your judgment requests, the share that ask the AI to decide: give the verdict, make the choice, give the one explanation, or write the finished text. The rest ask for arguments or options so that you decide. The name comes from the "LLMs as Oracles" study: an oracle is someone whose answers are taken as final.</dd>
+    <dt>The eight types</dt><dd>The study's names for the ways of asking. The AI decides: Interpreter (what does this mean?), Evaluator (is this good or right?), Decision-maker (what should I do?), Ghost-writer (write it for me). You decide: Contextualizer (what could this mean?), Deliberator (what speaks for and against it?), Strategist (what are my options?), Editor (improve my draft).</dd>
+    <dt>Recommendation</dt><dd>An AI answer that recommends something or gives a verdict, followed by your next message. Question 4 looks at these.</dd>
+    <dt>Reply types</dt><dd>What your next message does with a recommendation: accept, verify, modify, challenge, or a reply that does not respond to it.</dd>
+    <dt>Accepted without checking</dt><dd>The share of recommendations you went along with without asking for evidence, changing them or arguing against them.</dd>
+    <dt>Taken back</dt><dd>A later message in the same project, within 14 days, says that advice you followed was wrong or reverses it. BlindSpotter only sees what a later message took back, so the real share of wrong advice can be higher.</dd>
+    <dt>Labelling model</dt><dd>The AI model that answers the fixed questions about each conversation in step 2.</dd>
     <dt>95% interval</dt><dd>The range the true value most likely lies in, given how many prompts and sessions there are; computed by resampling whole sessions. A wide interval means few prompts behind the number.</dd>
-    <dt>Trend per month</dt><dd>The average change in a share per month, with project and tool held fixed, so that moving to another project does not count as a change in you.</dd>
-    <dt>Kappa</dt><dd>How far two coders agree beyond what chance alone would give. 1 means they always agree, 0 means no better than guessing; above 0.6 is usually read as substantial, above 0.8 as almost perfect.</dd>
+    <dt>Change per month</dt><dd>The average change in a share per month, comparing like with like: a move to another project does not count as a change in your habits.</dd>
+    <dt>Kappa</dt><dd>How far two labelling models agree beyond what chance alone would give. 1 means they always agree, 0 means no better than guessing; above 0.6 is usually read as substantial, above 0.8 as almost perfect.</dd>
   </dl>
 </div></section>
 
@@ -491,6 +518,7 @@ function showTip(ev, html){ tip.innerHTML = html; tip.style.opacity = 1; const x
 function hideTip(){ tip.style.opacity = 0; }
 function hover(node, html){ node.addEventListener('mousemove', e => showTip(e, html)); node.addEventListener('mouseleave', hideTip); node.style.cursor = 'default'; }
 const W = svg => svg.getBoundingClientRect().width || svg.parentNode.clientWidth;
+const A = (e, cls, delay) => { cls.split(' ').forEach(c => e.classList.add(c)); if (delay) e.style.transitionDelay = delay + 'ms'; return e; };
 function inkOn(hex){ const h = hex.replace('#',''); const [r,g,b] = [0,2,4].map(i => parseInt(h.substr(i,2),16)/255).map(c => c <= .03928 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4)); return (0.2126*r + 0.7152*g + 0.0722*b) > 0.35 ? '#111316' : '#ffffff'; }
 const UPC = {accept:'--oracle', verify:'--r1', modify:'--r2', challenge:'--r3', confused:'--neutral', unrelated:'--neutral'};
 
@@ -544,7 +572,7 @@ function gauge(svg, guess, A, P){
   el('text', {x: m-10, y: y+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = '0%';
   el('text', {x: w-m+10, y: y+4, 'text-anchor': 'start', fill: css('--mut'), 'font-size': 12}, svg).textContent = '100%';
   el('rect', {x: x(P[0]), y: y-5, width: x(P[1]) - x(P[0]), height: 10, rx: 5, fill: css('--line2')}, svg);
-  el('text', {x: (x(P[0]) + x(P[1]))/2, y: y+52, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = 'prediction ' + (P[1] >= 1 ? 'over ' + pct(P[0]) : pct(P[0]) + '–' + pct(P[1]));
+  el('text', {x: (x(P[0]) + x(P[1]))/2, y: y+52, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = 'guess ' + (P[1] >= 1 ? 'over ' + pct(P[0]) : pct(P[0]) + '–' + pct(P[1]));
   el('rect', {x: x(A.lo), y: y-7, width: x(A.hi) - x(A.lo), height: 14, rx: 7, fill: css('--oracle'), opacity: .35}, svg);
   const a = el('circle', {cx: x(A.share), cy: y, r: 8, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
   el('text', {x: x(A.share), y: y-16, 'text-anchor': 'middle', class: 'lblb'}, svg).textContent = 'actual ' + pct(A.share);
@@ -562,8 +590,8 @@ function pairs(){
   rows.forEach((r, i) => {
     const y = top + i*rh, o = D.roles[r[0]], s = D.roles[r[1]], bw = o/max*half, sw = s/max*half;
     el('text', {x: mid, y: y+19, 'text-anchor': 'middle', class: 'lbl', fill: css('--mut')}, svg).textContent = r[2];
-    const bo = el('rect', {x: mid - lab/2 - bw, y: y+4, width: Math.max(bw, 2), height: 22, rx: 4, fill: css('--oracle')}, svg);
-    const bs = el('rect', {x: mid + lab/2, y: y+4, width: Math.max(sw, 2), height: 22, rx: 4, fill: css('--self')}, svg);
+    const bo = A(el('rect', {x: mid - lab/2 - bw, y: y+4, width: Math.max(bw, 2), height: 22, rx: 4, fill: css('--oracle')}, svg), 'grow growR', i*120);
+    const bs = A(el('rect', {x: mid + lab/2, y: y+4, width: Math.max(sw, 2), height: 22, rx: 4, fill: css('--self')}, svg), 'grow', i*120 + 60);
     el('text', {x: mid - lab/2 - 4, y: y+44, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = `${r[0]} · ${fmt(o)}`;
     el('text', {x: mid + lab/2 + 4, y: y+44, 'text-anchor': 'start', class: 'lbl'}, svg).textContent = `${r[1]} · ${fmt(s)}`;
     hover(bo, `<b>${r[0]}</b>: the AI settles it<br>${fmt(o)} prompts`); hover(bs, `<b>${r[1]}</b>: you settle it<br>${fmt(s)} prompts`);
@@ -578,13 +606,13 @@ function drift(){
   const x = i => L + i*(w - L - R)/(M.length - 1), y = v => T + (1 - (v - .4)/.6)*(h - T - B);
   [.4,.6,.8,1].forEach(v => { el('line', {x1: L, x2: w-R, y1: y(v), y2: y(v), class: 'gridl'}, svg); el('text', {x: L-8, y: y(v)+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = pct(v); });
   const band = M.map((m, i) => `${x(i)},${y(m[3])}`).join(' ') + ' ' + M.slice().reverse().map((m, j) => `${x(M.length-1-j)},${y(m[2])}`).join(' ');
-  el('polygon', {points: band, fill: css('--oracle'), opacity: .16}, svg);
+  A(el('polygon', {points: band, fill: css('--oracle'), opacity: .16}, svg), 'fade', 600);
   el('rect', {x: x(0)-6, y: T, width: x(2)-x(0)+12, height: h-T-B, fill: css('--line'), opacity: .35, rx: 6}, svg);
   el('text', {x: (x(0)+x(2))/2, y: h-B-8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 11}, svg).textContent = 'prompt history only';
-  el('polyline', {points: M.map((m, i) => `${x(i)},${y(m[1])}`).join(' '), fill: 'none', stroke: css('--oracle'), 'stroke-width': 2.2, 'stroke-linejoin': 'round'}, svg);
+  A(el('polyline', {points: M.map((m, i) => `${x(i)},${y(m[1])}`).join(' '), fill: 'none', stroke: css('--oracle'), 'stroke-width': 2.2, 'stroke-linejoin': 'round', pathLength: 1}, svg), 'draw');
   M.forEach((m, i) => {
     el('text', {x: x(i), y: h-8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = m[0];
-    const c = el('circle', {cx: x(i), cy: y(m[1]), r: 4.5, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+    const c = A(el('circle', {cx: x(i), cy: y(m[1]), r: 4.5, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg), 'pop', 150 + i*140);
     const hit = el('rect', {x: x(i)-18, y: T, width: 36, height: h-T-B, fill: 'transparent'}, svg);
     hover(hit, `<b>${m[0]} 2026</b><br>AI settled ${pct(m[1],1)}<br>95% interval ${pct(m[2])}–${pct(m[3])}<br>n = ${fmt(m[4])}`);
   });
@@ -599,8 +627,8 @@ function models(){
   M.forEach((m, i) => {
     const yy = T + i*rh + rh/2;
     el('text', {x: L-12, y: yy+4, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = m[0];
-    el('line', {x1: x(m[2]), x2: x(Math.min(m[3], 1)), y1: yy, y2: yy, stroke: css('--oracle'), 'stroke-width': 2, opacity: .55, 'stroke-linecap': 'round'}, svg);
-    const c = el('circle', {cx: x(m[1]), cy: yy, r: 7, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+    A(el('line', {x1: x(m[2]), x2: x(Math.min(m[3], 1)), y1: yy, y2: yy, stroke: css('--oracle'), 'stroke-width': 2, opacity: .55, 'stroke-linecap': 'round'}, svg), 'grow growC', i*110);
+    const c = A(el('circle', {cx: x(m[1]), cy: yy, r: 7, fill: css('--oracle'), stroke: css('--panel'), 'stroke-width': 2}, svg), 'pop', 200 + i*110);
     el('text', {x: w - R + 10, y: yy+4, class: 'lbl', fill: css('--mut')}, svg).textContent = 'n = ' + m[4];
     const hit = el('rect', {x: L, y: yy - rh/2, width: w-L-R, height: rh, fill: 'transparent'}, svg);
     hover(hit, `<b>${m[0]}</b><br>AI settled ${pct(m[1],1)}<br>95% interval ${pct(m[2])}–${pct(Math.min(m[3],1))}<br>n = ${fmt(m[4])} judgment requests`);
@@ -613,7 +641,7 @@ function uptake(){
   const svg = document.getElementById('uptake'); svg.innerHTML = '';
   const w = W(svg), U = D.uptake, tot = U.reduce((a, b) => a + b[1], 0), y = 10, h = 54; let x = 0;
   U.forEach(([k, n]) => {
-    const bw = n/tot*w, r = el('rect', {x: x + 1, y, width: Math.max(bw - 2, 1), height: h, rx: 4, fill: css(UPC[k])}, svg);
+    const bw = n/tot*w, r = A(el('rect', {x: x + 1, y, width: Math.max(bw - 2, 1), height: h, rx: 4, fill: css(UPC[k])}, svg), 'grow', U.findIndex(u => u[0] === k)*160);
     if (bw > 64) { const ink = inkOn(css(UPC[k])); const t = el('text', {x: x + 10, y: y + 24, 'font-size': 13, 'font-weight': 650, fill: ink}, svg); t.textContent = pct(n/tot); const t2 = el('text', {x: x + 10, y: y + 42, 'font-size': 12, fill: ink}, svg); t2.textContent = k; }
     hover(r, `<b>${k}</b><br>${fmt(n)} of ${fmt(tot)} (${pct(n/tot,1)})`);
     x += bw;
@@ -629,7 +657,7 @@ function reversal(){
   Rv.forEach((r, i) => {
     const yy = T + i*rh + 14;
     el('text', {x: L-12, y: yy+19, 'text-anchor': 'end', class: 'lbl'}, svg).textContent = r[0];
-    const b = el('rect', {x: L, y: yy, width: x(r[1]) - L, height: 28, rx: 4, fill: css(UPC[r[0]])}, svg);
+    const b = A(el('rect', {x: L, y: yy, width: x(r[1]) - L, height: 28, rx: 4, fill: css(UPC[r[0]])}, svg), 'grow', i*180);
     el('line', {x1: x(r[2]), x2: x(r[3]), y1: yy+14, y2: yy+14, stroke: css('--fg'), 'stroke-width': 1.5, opacity: .7}, svg);
     el('text', {x: x(r[3]) + 8, y: yy+19, class: 'lblb'}, svg).textContent = pct(r[1]);
     hover(b, `<b>${r[0]}</b> first, reversed later: ${pct(r[1],1)}<br>95% interval ${pct(r[2],1)}–${pct(r[3],1)}<br>n = ${fmt(r[4])}`);
@@ -645,8 +673,8 @@ function coverage(){
   [0, 1000, 2000].forEach(v => { el('line', {x1: L, x2: w-R, y1: y(v), y2: y(v), class: 'gridl'}, svg); el('text', {x: L-8, y: y(v)+4, 'text-anchor': 'end', fill: css('--mut'), 'font-size': 12}, svg).textContent = v ? (v/1000) + 'k' : '0'; });
   C.forEach(([m, n, f], i) => {
     const x0 = L + i*bw + 4, wd = bw - 8;
-    const a = el('rect', {x: x0, y: y(n), width: wd, height: y(f) - y(n), rx: 3, fill: css('--neutral')}, svg);
-    const b = f ? el('rect', {x: x0, y: y(f) + (n > f ? 2 : 0), width: wd, height: Math.max(0, y(0) - y(f) - (n > f ? 2 : 0)), rx: 3, fill: css('--self')}, svg) : null;
+    const a = A(el('rect', {x: x0, y: y(n), width: wd, height: y(f) - y(n), rx: 3, fill: css('--neutral')}, svg), 'fade', 300 + i*80);
+    const b = f ? A(el('rect', {x: x0, y: y(f) + (n > f ? 2 : 0), width: wd, height: Math.max(0, y(0) - y(f) - (n > f ? 2 : 0)), rx: 3, fill: css('--self')}, svg), 'growY', i*80) : null;
     el('text', {x: x0 + wd/2, y: h - 8, 'text-anchor': 'middle', fill: css('--mut'), 'font-size': 12}, svg).textContent = m;
     const hit = el('rect', {x: x0, y: T, width: wd, height: h - T - B, fill: 'transparent'}, svg);
     hover(hit, `<b>${m} 2026</b><br>${fmt(n)} prompts<br>${fmt(f)} with full transcript (${pct(f/n)})<br>${fmt(n - f)} prompt history only`);
@@ -667,7 +695,7 @@ function robust(){
       const yy = T + i*rh + rh/2, main = r[0].includes('main');
       el('text', {x: L - 12, y: yy + 4, 'text-anchor': 'end', class: main ? 'lblb' : 'lbl'}, svg).textContent = r[0];
       el('line', {x1: x(r[2]), x2: x(r[3]), y1: yy, y2: yy, stroke: css(id === 'rob1' ? '--oracle' : '--self'), 'stroke-width': 2, opacity: .55}, svg);
-      el('circle', {cx: x(r[1]), cy: yy, r: main ? 8 : 6, fill: css(id === 'rob1' ? '--oracle' : '--self'), stroke: css('--panel'), 'stroke-width': 2}, svg);
+      A(el('circle', {cx: x(r[1]), cy: yy, r: main ? 8 : 6, fill: css(id === 'rob1' ? '--oracle' : '--self'), stroke: css('--panel'), 'stroke-width': 2}, svg), 'pop', 150 + i*150);
       const hit = el('rect', {x: L, y: yy - rh/2, width: w - L - R, height: rh, fill: 'transparent'}, svg);
       hover(hit, `<b>${r[0]}</b><br>${pct(r[1], 1)} (95% interval ${pct(r[2])}–${pct(r[3])})<br>n = ${fmt(r[4])}`);
     });
@@ -679,13 +707,30 @@ function robust(){
 function predictions(){
   gauge(document.getElementById('g1'), null, D.oracle, D.pred.oracle);
   gauge(document.getElementById('g2'), null, D.accept, D.pred.accept);
-  document.getElementById('v1').innerHTML = `Measured <b>${pct(D.oracle.share,1)}</b> (95% interval ${pct(D.oracle.lo)}–${pct(D.oracle.hi)}): inside the predicted range.`;
-  document.getElementById('v2').innerHTML = `Measured <b>${pct(D.accept.share,1)}</b> (95% interval ${pct(D.accept.lo)}–${pct(D.accept.hi)}): well below the predicted range.`;
+  document.getElementById('v1').innerHTML = `Measured <b>${pct(D.oracle.share,1)}</b> (95% interval ${pct(D.oracle.lo)}–${pct(D.oracle.hi)}): inside the guessed range.`;
+  document.getElementById('v2').innerHTML = `Measured <b>${pct(D.accept.share,1)}</b> (95% interval ${pct(D.accept.lo)}–${pct(D.accept.hi)}): well below the guessed range.`;
 }
 
 function all(){ unit(); pairs(); drift(); models(); uptake(); reversal(); coverage(); robust(); predictions();
  }
 all();
+
+/* motion: reveal blocks as they enter the viewport; count numbers up */
+function countUp(n){
+  const to = +n.dataset.to, suf = n.dataset.suffix || '', t0 = performance.now(), dur = 1200;
+  if (reduceMotion) { n.textContent = fmt(to) + suf; return; }
+  const step = t => { const k = Math.min(1, (t - t0)/dur), v = Math.round(to*(1 - Math.pow(1-k, 3))); n.textContent = fmt(v) + suf; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  setTimeout(() => { n.textContent = fmt(to) + suf; }, dur + 300);  // final value even if frames are throttled
+}
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('section h2, section .sub, section .eyebrow, .read').forEach(e => { if (!e.closest('.anim')) e.classList.add('rv'); });
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); e.target.querySelectorAll('.count').forEach(countUp); io.unobserve(e.target);
+}), {threshold: .18}) : null;
+document.querySelectorAll('.anim, .rv').forEach(e => io ? io.observe(e) : e.classList.add('in'));
+setTimeout(() => document.querySelectorAll('.anim:not(.in), .rv:not(.in)').forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight) { e.classList.add('in'); e.querySelectorAll('.count').forEach(countUp); } }), 1500);
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(all, 150); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all);
 })();
