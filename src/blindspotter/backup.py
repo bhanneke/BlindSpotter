@@ -25,6 +25,26 @@ from .util import Workspace, expand
 LABEL = "io.blindspotter.backup"
 
 
+def is_automated(f: Path) -> bool:
+    """True if every user entry of a Claude Code session comes from an automated call (`claude -p`, the SDK); the
+    analysis leaves those out. One user entry without that marker, or an unreadable line, keeps the session."""
+    found = False
+    with f.open(encoding="utf-8", errors="replace") as h:
+        for line in h:
+            if not line.strip():
+                continue
+            try:
+                e = json.loads(line)
+            except ValueError:
+                return False
+            if not isinstance(e, dict) or e.get("type") != "user":
+                continue
+            if e.get("entrypoint") != "sdk-cli":
+                return False
+            found = True
+    return found
+
+
 def _claude_settings(claude_dir: Path) -> tuple[Path, dict[str, Any]]:
     f = claude_dir / "settings.json"
     return f, (json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {})
@@ -39,8 +59,9 @@ def _pairs(ws: Workspace, cfg: dict[str, Any]) -> list[tuple[Path, Path, str]]:
 
 
 def run(ws: Workspace, cfg: dict[str, Any]) -> dict[str, int]:
-    """Copy every session file that is new or has grown. A file that disappeared at the source stays in the backup."""
-    copied = kept = 0
+    """Copy every session file that is new or has grown, except purely automated Claude Code sessions. A file that
+    disappeared at the source stays in the backup, and so does every copy made earlier."""
+    copied = kept = automated = 0
     for src, dst, pattern in _pairs(ws, cfg):
         if not src.is_dir():
             continue
@@ -64,12 +85,16 @@ def run(ws: Workspace, cfg: dict[str, Any]) -> dict[str, int]:
             if t.is_file() and t.stat().st_size >= f.stat().st_size:
                 kept += 1
                 continue
+            if src.name == "projects" and is_automated(f):
+                automated += 1
+                continue
             t.parent.mkdir(parents=True, exist_ok=True)
             tmp = t.with_suffix(t.suffix + ".part")
             shutil.copy2(f, tmp)
             tmp.replace(t)
             copied += 1
-    stamp = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "copied": copied, "unchanged": kept}
+    stamp = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "copied": copied, "unchanged": kept,
+             "automated_skipped": automated}
     (ws.backup).mkdir(parents=True, exist_ok=True)
     (ws.backup / "last_run.json").write_text(json.dumps(stamp), encoding="utf-8")
     return stamp
@@ -87,8 +112,10 @@ def status(ws: Workspace, cfg: dict[str, Any]) -> list[str]:
         n_dst = sum(1 for _ in dst.glob(pattern)) if dst.is_dir() else 0
         out.append(f"{src}: {n_src} files; backup {dst}: {n_dst} files")
     last = ws.backup / "last_run.json"
-    last_at = json.loads(last.read_text(encoding="utf-8"))["at"] if last.is_file() else None
-    out.append(f"Last backup run: {last_at}" if last_at else "No backup run yet.")
+    stamp = json.loads(last.read_text(encoding="utf-8")) if last.is_file() else {}
+    out.append(f"Last backup run: {stamp['at']}" if stamp else "No backup run yet.")
+    if stamp.get("automated_skipped"):
+        out.append(f"Skipped {stamp['automated_skipped']:,} sessions with only automated calls (claude -p, SDK); the analysis leaves them out.")
     n_exp = sum(1 for f in ws.exports.rglob("*") if f.is_file()) if ws.exports.is_dir() else 0
     out.append(f"Chat exports in {ws.exports}: {n_exp} files. ChatGPT: Settings → Data controls → Export data; "
                f"claude.ai: Settings → Privacy → Export data. Put each export .zip there (monthly is enough).")

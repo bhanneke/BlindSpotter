@@ -126,3 +126,21 @@ def test_coding_page_refuses_foreign_hosts_and_untokened_requests(tmp_path: Path
     assert status("/items", {"X-BlindSpotter-Token": token})[0] == 200
     body = json.dumps({"file": "roles", "prompt_id": "x", "field": "your_role", "value": "Other"}).encode()
     assert status("/answer", {"Content-Type": "text/plain"}, body)[0] == 403     # cross-site form post
+
+
+def test_backup_skips_purely_automated_sessions(tmp_path: Path) -> None:
+    ws = e2e.setup(tmp_path)
+    cfg = ws.settings()
+    d = Path(cfg["sources"]["claude_dir"]) / "projects" / "-auto"
+    d.mkdir(parents=True)
+    sdk, typed = {"type": "user", "entrypoint": "sdk-cli"}, {"type": "user", "entrypoint": "cli"}
+    mention = {"type": "user", "entrypoint": "sdk-cli", "text": json.dumps(typed)}  # only quotes the other marker
+    for name, rows in {"auto": [sdk, sdk], "mention": [mention], "resumed": [sdk, typed], "unmarked": [{"type": "user"}],
+                       "partly": [sdk, {"type": "user"}]}.items():
+        (d / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    old = ws.backup / "claude" / "projects" / "-auto" / "earlier.jsonl"  # a copy made before this rule
+    old.parent.mkdir(parents=True)
+    old.write_text(json.dumps(sdk) + "\n", encoding="utf-8")
+    stamp = backup.run(ws, cfg)
+    assert {f.stem for f in old.parent.glob("*.jsonl")} == {"resumed", "unmarked", "partly", "earlier"}
+    assert stamp["automated_skipped"] >= 2

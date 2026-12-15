@@ -123,7 +123,8 @@ Where each tool keeps your history:
                                   # (a LaunchAgent on macOS; a crontab line elsewhere)
     blindspotter backup status    # what is kept where
 
-The backup never deletes anything. A session that disappears from `~/.claude` stays in the backup, and the
+The backup skips sessions that hold only automated calls (`claude -p`, the SDK), because the analysis leaves them
+out. It never deletes anything. A session that disappears from `~/.claude` stays in the backup, and the
 analysis reads both.
 
 For ChatGPT, use Settings → Data controls → Export data. For claude.ai, use Settings → Privacy → Export data.
